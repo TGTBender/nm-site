@@ -47,6 +47,21 @@ const CTA: Record<string, NavItem | undefined> = {
   "/bge": { name: "Join the early list", href: "#contact" },
 };
 
+/**
+ * The client portal, if there is one to point at.
+ *
+ * Read from the environment rather than hard-coded, and the link renders
+ * ONLY when it is set. The portal is a separate deployment; until it has a
+ * public address, a "Client login" button on a live marketing site is a
+ * promise the site cannot keep — and a dead link in the header is worse
+ * than no link at all, because it reaches exactly the people who already
+ * believe they are customers.
+ *
+ * Set NEXT_PUBLIC_PORTAL_URL in Vercel and the button appears on the next
+ * deploy. Nothing else has to change.
+ */
+const PORTAL_URL = process.env.NEXT_PUBLIC_PORTAL_URL;
+
 /* The region claim was pulled at the founder's direction while the
    business moves from one territory to brokerage; it goes back when
    there is a territory to name again. The descriptor now says what the
@@ -237,6 +252,19 @@ export function SiteHeader() {
               </Link>
             ),
           )}
+          {/* Deliberately a link, not a second gold button. A client
+              signing in already knows they are a client; competing with
+              the lane's own call to action would cost the site a lead to
+              serve someone who was going to sign in anyway. */}
+          {PORTAL_URL && (
+            <a
+              href={PORTAL_URL}
+              className="nm-link"
+              style={{ fontSize: "13px", fontWeight: 600, color: inkLink }}
+            >
+              Client login
+            </a>
+          )}
           {cta && (
             <a
               href={cta.href}
@@ -316,6 +344,19 @@ export function SiteHeader() {
                 {link.name}
               </Link>
             ),
+          )}
+          {/* Last in the menu, not first. Someone reaching for the portal
+              knows what they came for and will find it; someone still
+              deciding should meet the lanes before a sign-in box. */}
+          {PORTAL_URL && (
+            <a
+              href={PORTAL_URL}
+              onClick={() => setMobileMenuOpen(false)}
+              className="nm-link"
+              style={{ ...mobileItemStyle, fontWeight: 600 }}
+            >
+              Client login
+            </a>
           )}
         </div>
       )}
