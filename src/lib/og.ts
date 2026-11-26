@@ -6,11 +6,20 @@
  * project and does not resolve at all. Two consequences, both live:
  * every page advertised a dead host as its canonical `og:url`, and the
  * one page that declared an `og:image` resolved it against that host, so
- * the Viridian share card loaded nothing. nm.thegreenestthumb.org is the
- * only custom domain on the project; if the other name is ever bought and
- * attached, change it here and nowhere else.
+ * the Viridian share card loaded nothing.
+ *
+ * IT IS NOW AN ENVIRONMENT VARIABLE, because the site is moving to
+ * naturesmastermind.org and the canonical host must change at the moment
+ * the domain is attached — not at the moment a deploy happens to go out.
+ * A hard-coded origin means the two can disagree, and the window where
+ * they do is a window where every page advertises the wrong canonical to
+ * anything that crawls or shares it.
+ *
+ * The fallback is the host the site is on today, so nothing changes until
+ * NEXT_PUBLIC_SITE_URL is set.
  */
-export const SITE_URL = "https://nm.thegreenestthumb.org";
+export const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://nm.thegreenestthumb.org";
 
 /**
  * The site-wide share image.
