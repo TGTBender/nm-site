@@ -155,6 +155,19 @@ body {
   color: var(--creme);
 }
 
+/* A row in the sign-in menu. The whole row is the target, not the label:
+   these sit in a 268px panel where a text-width hit area would be a
+   needle to hit on a trackpad. Only the ground moves on hover — the two
+   lines inside already carry their own colours, and animating those as
+   well made the row look like it was loading. */
+.nm-portal-row {
+  transition: background-color 0.28s var(--ease-out-quart);
+}
+.nm-portal-row:hover,
+.nm-portal-row:focus-visible {
+  background-color: rgba(255, 255, 255, 0.07);
+}
+
 /* A visible focus ring everywhere, in brand gold rather than the
    browser default, so keyboard users get the same considered
    treatment as mouse users. */
