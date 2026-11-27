@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import { ArrowUpRight, Lock } from "lucide-react";
 
 /**
- * The portal emblem: one seal, split down the middle.
+ * The portal emblem: two leaves in one ring.
  *
  * There are two portals and they are NOT interchangeable. Clients see their
  * own deliveries, batches and locked rate; reps see many accounts' leads. A
@@ -12,20 +12,24 @@ import { ArrowUpRight, Lock } from "lucide-react";
  * staff page, which reads as "you are not a customer" to exactly the people
  * who are. So both halves are on the bar and the visitor picks.
  *
- * THE DUALITY IS CARRIED BY FILL, NOT ONLY BY COLOUR.
+ * THE DUALITY IS THE STATUS, NOT DECORATION.
  *
- *   left  — clients, SOLID gold. Live, warm, the side being served.
- *   right — agents, HOLLOW. An outline and contour lines over nothing.
+ *   left  — clients, a SOLID gold leaf. Live.
+ *   right — agents, the same leaf as an OUTLINE. Drawn, not yet filled in.
  *
- * That is deliberate on two counts. Colour alone cannot be the only thing
- * telling two controls apart, and the hollow half is also the honest picture
- * of the agent portal today: drawn, not yet filled in. When it ships, the
- * right half FILLS with forest green and the seal is whole — one conditional
- * fill below, and the emblem stops looking unfinished at the moment it stops
- * being unfinished.
+ * The agent portal does not exist yet, and the hollow leaf is the honest
+ * picture of that. When it ships, one conditional fill turns that leaf
+ * forest green and the pair is whole — so the mark stops looking unfinished
+ * at the moment it stops being unfinished. That is the single line marked
+ * below; nothing else changes.
  *
- * The contour lines on the agent half are the site's own background motif,
- * which is what keeps a second colour from reading as a different brand.
+ * Carrying the state in FILL rather than colour alone also means the two
+ * halves are still distinguishable without colour vision.
+ *
+ * DRAWN HERE, NOT GENERATED. A 34px mark is a handful of arcs, and holding
+ * the geometry means exact brand hex, light/dark theming, the fill-in above,
+ * and a hover that moves the leaf itself — none of which survives a flat
+ * exported file.
  */
 
 /**
@@ -46,8 +50,8 @@ export const CLIENT_PORTAL_URL =
  * A live-looking link to a host with no deployment hands a rep a DNS error
  * and no way to tell whether they or the site is broken. Set
  * NEXT_PUBLIC_AGENT_PORTAL_URL once agents.naturesmastermind.org is deployed
- * AND its DNS CNAME exists: the half fills, the lock goes, and the row in
- * the mobile menu becomes a link. Nothing else changes.
+ * AND its DNS CNAME exists: the leaf fills, the lock goes, and the row in
+ * the mobile menu becomes a link.
  */
 export const AGENT_PORTAL_URL: string | undefined =
   process.env.NEXT_PUBLIC_AGENT_PORTAL_URL;
@@ -63,41 +67,80 @@ const AGENT = {
   href: AGENT_PORTAL_URL,
 };
 
-/* The seal is 34px so the bar keeps the height it already has — the gold
-   call-to-action pill beside it is the same. Each half is therefore only
-   17px wide, which is under the 24px minimum for a pointer target, so the
-   anchors carry 7px of padding on their OUTER edge: 24px of hit area each,
-   meeting in the middle, with the drawn seal unchanged at 34px. */
+/* 34px so the bar keeps the height it already has — the gold call-to-action
+   pill beside it is the same. Each half is therefore only 17px wide, under
+   the 24px minimum for a pointer target, so the anchors carry 7px of padding
+   on their OUTER edge: 24px of hit area each, meeting at the centre, with
+   the drawn mark unchanged at 34px. */
 const SEAL = 34;
 const HALF = SEAL / 2;
 const PAD = 7;
 
-/** Left half of a circle whose centre sits on the right edge of the box. */
-const LEFT_DISC = `M${HALF} 1 A16 16 0 0 0 ${HALF} 33 Z`;
-const LEFT_ARC = `M${HALF} 1 A16 16 0 0 0 ${HALF} 33`;
-/** Right half, centre on the LEFT edge. Open form strokes the arc only, so
-    the flat edge is not half-clipped against the seam. */
-const RIGHT_DISC = "M0 1 A16 16 0 0 1 0 33 Z";
-const RIGHT_ARC = "M0 1 A16 16 0 0 1 0 33";
+/**
+ * One leaf, as a lens: two arcs springing from a tip and a base 22 apart,
+ * bulging 5 either side. Radius 14.6 is what produces that bulge exactly —
+ * solved from the chord rather than eyeballed, which is why the two leaves
+ * mirror perfectly and why the hover scale does not break the symmetry.
+ *
+ * Sized to sit INSIDE the ring with air around it. The first draft ran the
+ * leaves from y4.5 to y29.5 and they crowded the ring at top and bottom —
+ * technically within it, but with no breathing room the pair read as one
+ * cramped blob rather than two leaves held in a circle.
+ *
+ * No midrib. A vein is barely one unit wide here: it reads as grit on the
+ * leaf rather than as a vein, and it was the first thing to go.
+ */
+const LEAF = (cx: number) =>
+  `M${cx} 6 A14.6 14.6 0 0 0 ${cx} 28 A14.6 14.6 0 0 0 ${cx} 6 Z`;
+/** Each leaf sits 7.5 from the seam, so the pair is symmetric about it. */
+const LEFT_LEAF = LEAF(HALF - 7.5);
+const RIGHT_LEAF = LEAF(7.5);
+/** Half of the enclosing ring, centred on the seam in each box. */
+const LEFT_RING = `M${HALF} 1 A16 16 0 0 0 ${HALF} 33`;
+const RIGHT_RING = "M0 1 A16 16 0 0 1 0 33";
 
 export function PortalEmblem({ onLight = false }: { onLight?: boolean }) {
   const gradientId = useId();
   const [hovered, setHovered] = useState<"client" | "agent" | null>(null);
 
   const agentLive = Boolean(AGENT.href);
-  const seam = onLight ? "rgba(34,59,55,0.35)" : "rgba(245,239,230,0.38)";
-  const outline = onLight ? "rgba(34,59,55,0.55)" : "var(--gold-muted)";
-  const contour = onLight ? "rgba(34,59,55,0.4)" : "rgba(226,189,114,0.55)";
-  /* A hairline around BOTH halves. Without it the gold half reads as a
-     clipped blob rather than half of a seal — the hollow side carries no
-     edge of its own, so nothing says the two belong to one circle. */
-  const ring = onLight ? "rgba(34,59,55,0.3)" : "rgba(245,239,230,0.26)";
-  /* The hollow half needs a ground of its own. Until you scroll, this bar
-     is transparent over full-bleed photography, and an unfilled half with
-     gold hairlines simply disappeared over a bright sky. A low-alpha ink
-     scrim — the same device the logo beside it uses — keeps the outline and
-     contours legible on any ground without making the half look filled. */
-  const scrim = onLight ? "rgba(34,59,55,0.1)" : "rgba(11,13,12,0.45)";
+  /* 0.42, not 0.30. The bar is transparent until you scroll, and at 0.30 the
+     ring vanished over bright photography — leaving two leaves floating with
+     nothing holding them together, which is the whole idea of the mark. */
+  const ring = onLight ? "rgba(34,59,55,0.4)" : "rgba(245,239,230,0.42)";
+  const outline = onLight ? "#2d4a2d" : "var(--gold-muted)";
+
+  /**
+   * The hover. The leaf GROWS FROM ITS BASE and the other half steps back.
+   *
+   * transform-origin is the bottom centre of the leaf's own fill-box, so the
+   * tip travels and the base stays put — a leaf opening rather than an icon
+   * being zoomed. The rotation lives in the same CSS transform as the scale
+   * on purpose: a CSS transform overrides the SVG transform attribute
+   * outright, so splitting them silently drops the tilt the moment a hover
+   * begins.
+   */
+  const leaf = (side: "client" | "agent", tilt: number) => {
+    const active = hovered === side;
+    const dimmed = hovered !== null && !active;
+    return {
+      transformBox: "fill-box",
+      transformOrigin: "50% 100%",
+      transform: `rotate(${tilt}deg) scale(${active ? 1.07 : 1})`,
+      opacity: dimmed ? 0.4 : 1,
+      transition:
+        "transform 0.45s var(--ease-out-quart), opacity 0.35s var(--ease-out-quart), filter 0.45s var(--ease-out-quart)",
+      filter: active && !onLight ? "drop-shadow(0 0 5px rgba(226,189,114,0.4))" : "none",
+    } as const;
+  };
+
+  /* The ring follows the hover too, so the half you are pointing at is the
+     half that lights up — ring and leaf together, rather than a leaf moving
+     inside a ring that ignores it. */
+  const ringStyle = (side: "client" | "agent") => ({
+    opacity: hovered === side ? 1 : hovered ? 0.45 : 0.85,
+    transition: "opacity 0.35s var(--ease-out-quart)",
+  });
 
   const half = {
     display: "inline-flex",
@@ -106,7 +149,6 @@ export function PortalEmblem({ onLight = false }: { onLight?: boolean }) {
     border: "none",
     lineHeight: 0,
     cursor: "pointer",
-    transition: "opacity 0.3s var(--ease-out-quart)",
   } as const;
 
   const tip = hovered === "client" ? CLIENT : hovered === "agent" ? AGENT : null;
@@ -116,78 +158,64 @@ export function PortalEmblem({ onLight = false }: { onLight?: boolean }) {
       style={{ position: "relative", display: "inline-flex", alignItems: "center" }}
       onMouseLeave={() => setHovered(null)}
     >
-      {/* CLIENTS — solid gold, and a real link. */}
+      {/* CLIENTS — the solid leaf, and a real link. */}
       <a
         href={CLIENT.href}
         aria-label={`${CLIENT.name} — ${CLIENT.blurb}`}
         onMouseEnter={() => setHovered("client")}
         onFocus={() => setHovered("client")}
         onBlur={() => setHovered(null)}
-        style={{
-          ...half,
-          paddingLeft: PAD,
-          opacity: hovered === "client" ? 1 : 0.92,
-        }}
+        style={{ ...half, paddingLeft: PAD }}
       >
         <svg width={HALF} height={SEAL} viewBox={`0 0 ${HALF} ${SEAL}`} aria-hidden>
           <defs>
-            <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id={gradientId} x1="0" y1="0" x2="0.3" y2="1">
               <stop offset="0%" stopColor="var(--gold-muted)" />
               <stop offset="100%" stopColor="var(--gold)" />
             </linearGradient>
           </defs>
-          <path d={LEFT_DISC} fill={`url(#${gradientId})`} />
-          <path d={LEFT_ARC} fill="none" stroke={ring} strokeWidth={1} />
-          {/* The seam, drawn on this side so it sits inside the box rather
-              than straddling the join. */}
-          <line
-            x1={HALF - 0.5}
-            y1={1}
-            x2={HALF - 0.5}
-            y2={33}
-            stroke={seam}
-            strokeWidth={1}
+          <path
+            d={LEFT_RING}
+            fill="none"
+            stroke={ring}
+            strokeWidth={1.1}
+            style={ringStyle("client")}
           />
+          <path d={LEFT_LEAF} fill={`url(#${gradientId})`} style={leaf("client", -9)} />
         </svg>
       </a>
 
-      {/* AGENTS — hollow until the portal exists. Not an anchor and not
-          focusable: a keyboard user should not tab into a dead stop. */}
+      {/* AGENTS — the same leaf, hollow, until the portal exists. Not an
+          anchor and not focusable: a keyboard user should not tab into a
+          dead stop. */}
       <span
         role="img"
         aria-label={
-          agentLive
-            ? `${AGENT.name} — ${AGENT.blurb}`
-            : `${AGENT.name} — coming soon`
+          agentLive ? `${AGENT.name} — ${AGENT.blurb}` : `${AGENT.name} — coming soon`
         }
         onMouseEnter={() => setHovered("agent")}
-        style={{
-          ...half,
-          paddingRight: PAD,
-          cursor: agentLive ? "pointer" : "default",
-          opacity: agentLive ? (hovered === "agent" ? 1 : 0.92) : 0.55,
-        }}
+        style={{ ...half, paddingRight: PAD, cursor: agentLive ? "pointer" : "default" }}
       >
         <svg width={HALF} height={SEAL} viewBox={`0 0 ${HALF} ${SEAL}`} aria-hidden>
-          {/* The one conditional fill. This is the line that completes the
-              seal when the agent portal ships. */}
-          <path d={RIGHT_DISC} fill={agentLive ? "var(--forest)" : scrim} />
-          <path d={RIGHT_ARC} fill="none" stroke={outline} strokeWidth={1.2} />
-          <path d={RIGHT_ARC} fill="none" stroke={ring} strokeWidth={1} />
-          {/* Nested arcs, NOT stacked horizontal lines.
-              Three equal-length horizontals inside a small square read as a
-              hamburger icon — and this sits inches from the actual burger
-              menu, so the first draft had two menu buttons side by side.
-              Arcs concentric with the outer edge read as contour lines
-              instead, which is the site's own ground texture. */}
-          <g fill="none" stroke={contour} strokeWidth={1.1} strokeLinecap="round">
-            <path d="M0 6 A11 11 0 0 1 0 28" />
-            <path d="M0 10.5 A6.5 6.5 0 0 1 0 23.5" />
-          </g>
+          <path
+            d={RIGHT_RING}
+            fill="none"
+            stroke={ring}
+            strokeWidth={1.1}
+            style={ringStyle("agent")}
+          />
+          <path
+            d={RIGHT_LEAF}
+            /* THE LINE. Fill this leaf and the pair is whole. */
+            fill={agentLive ? "var(--forest)" : "none"}
+            stroke={outline}
+            strokeWidth={agentLive ? 0 : 1.5}
+            style={leaf("agent", 9)}
+          />
         </svg>
       </span>
 
-      {/* A 34px seal says nothing on its own, so hovering or focusing either
+      {/* A 34px mark says nothing on its own, so hovering or focusing either
           half names it. The accessible names above carry the same text for
           anyone not using a pointer. */}
       {tip && (
@@ -214,9 +242,19 @@ export function PortalEmblem({ onLight = false }: { onLight?: boolean }) {
         >
           {tip.name}
           {tip.href ? (
-            <ArrowUpRight aria-hidden style={{ width: 12, height: 12, color: "var(--gold-muted)" }} />
+            <ArrowUpRight
+              aria-hidden
+              style={{ width: 12, height: 12, color: "var(--gold-muted)" }}
+            />
           ) : (
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "var(--gold-muted)" }}>
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 4,
+                color: "var(--gold-muted)",
+              }}
+            >
               <Lock aria-hidden style={{ width: 10, height: 10 }} />
               Coming soon
             </span>
@@ -230,7 +268,7 @@ export function PortalEmblem({ onLight = false }: { onLight?: boolean }) {
 /**
  * The same two destinations as labelled rows, for the mobile drawer.
  *
- * The seal is on the bar at every width, but a 34px split circle is a poor
+ * The mark is on the bar at every width, but a 34px pair of leaves is a poor
  * first introduction on a phone, where there is no hover to name it. The
  * drawer keeps the words.
  */
@@ -320,21 +358,11 @@ export function PortalLinks({ onNavigate }: { onNavigate?: (() => void) | undefi
         Sign in
       </p>
       <div style={{ display: "grid", gap: 2 }}>
-        <a
-          href={CLIENT.href}
-          onClick={onNavigate}
-          className="nm-portal-row"
-          style={rowStyle}
-        >
+        <a href={CLIENT.href} onClick={onNavigate} className="nm-portal-row" style={rowStyle}>
           {body(CLIENT)}
         </a>
         {AGENT.href ? (
-          <a
-            href={AGENT.href}
-            onClick={onNavigate}
-            className="nm-portal-row"
-            style={rowStyle}
-          >
+          <a href={AGENT.href} onClick={onNavigate} className="nm-portal-row" style={rowStyle}>
             {body(AGENT)}
           </a>
         ) : (
