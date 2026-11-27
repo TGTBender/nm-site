@@ -15,11 +15,14 @@
  * they do is a window where every page advertises the wrong canonical to
  * anything that crawls or shares it.
  *
- * The fallback is the host the site is on today, so nothing changes until
- * NEXT_PUBLIC_SITE_URL is set.
+ * The fallback is now the real domain. It was nm.thegreenestthumb.org
+ * while that was where the site lived; leaving it there would mean a
+ * deployment with the variable unset — a preview, a fresh clone, somebody
+ * running it locally — quietly advertising a subdomain that is being
+ * retired.
  */
 export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://nm.thegreenestthumb.org";
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://naturesmastermind.org";
 
 /**
  * The site-wide share image.
