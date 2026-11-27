@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 
-import { LoginMenu } from "./LoginMenu";
+import { PortalEmblem, PortalLinks } from "./PortalEmblem";
 
 /**
  * The site-wide header.
@@ -49,10 +49,10 @@ const CTA: Record<string, NavItem | undefined> = {
   "/bge": { name: "Join the early list", href: "#contact" },
 };
 
-/* Signing in lives in LoginMenu, which owns both portals' addresses and the
-   rule that an undeployed one renders disabled rather than as a dead link.
-   It used to be a single "Client login" anchor here; there are two
-   audiences now, and the header has to ask which before it sends anyone. */
+/* Signing in lives in PortalEmblem, which owns both portals' addresses and
+   the rule that an undeployed one is drawn hollow rather than linked. It
+   used to be a single "Client login" anchor here; there are two audiences
+   now, and the bar shows both rather than guessing between them. */
 
 /* The region claim was pulled at the founder's direction while the
    business moves from one territory to brokerage; it goes back when
@@ -222,33 +222,41 @@ export function SiteHeader() {
           </div>
         </Link>
 
-        <nav className="hidden items-center gap-10 lg:flex">
-          {links.map((link) =>
-            link.href.startsWith("#") ? (
-              <a
-                key={link.name}
-                href={link.href}
-                className="nm-link"
-                style={{ fontSize: "13px", fontWeight: 500, color: inkLink }}
-              >
-                {link.name}
-              </a>
-            ) : (
-              <Link
-                key={link.name}
-                href={link.href}
-                className="nm-link"
-                style={{ fontSize: "13px", fontWeight: 500, color: inkLink }}
-              >
-                {link.name}
-              </Link>
-            ),
-          )}
-          <LoginMenu variant="desktop" inkLink={inkLink} />
+        {/* The right cluster. The emblem lives OUTSIDE the nav because the
+            nav is desktop-only and the portals are wanted on the bar at
+            every width — a client on a phone should not have to open a
+            menu to sign in. */}
+        <div className="flex items-center gap-5 lg:gap-8">
+          <nav className="hidden items-center gap-10 lg:flex">
+            {links.map((link) =>
+              link.href.startsWith("#") ? (
+                <a
+                  key={link.name}
+                  href={link.href}
+                  className="nm-link"
+                  style={{ fontSize: "13px", fontWeight: 500, color: inkLink }}
+                >
+                  {link.name}
+                </a>
+              ) : (
+                <Link
+                  key={link.name}
+                  href={link.href}
+                  className="nm-link"
+                  style={{ fontSize: "13px", fontWeight: 500, color: inkLink }}
+                >
+                  {link.name}
+                </Link>
+              ),
+            )}
+          </nav>
+
+          <PortalEmblem onLight={onLight} />
+
           {cta && (
             <a
               href={cta.href}
-              className="nm-cta"
+              className="nm-cta hidden lg:inline-flex"
               style={{
                 fontSize: "13px",
                 fontWeight: 700,
@@ -262,27 +270,27 @@ export function SiteHeader() {
               {cta.name}
             </a>
           )}
-        </nav>
 
-        <button
-          className="lg:hidden"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-          aria-expanded={mobileMenuOpen}
-          style={{
-            background: "none",
-            border: "none",
-            cursor: "pointer",
-            color: ink,
-            padding: 4,
-          }}
-        >
-          {mobileMenuOpen ? (
-            <X style={{ width: 22, height: 22 }} />
-          ) : (
-            <Menu style={{ width: 22, height: 22 }} />
-          )}
-        </button>
+          <button
+            className="lg:hidden"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileMenuOpen}
+            style={{
+              background: "none",
+              border: "none",
+              cursor: "pointer",
+              color: ink,
+              padding: 4,
+            }}
+          >
+            {mobileMenuOpen ? (
+              <X style={{ width: 22, height: 22 }} />
+            ) : (
+              <Menu style={{ width: 22, height: 22 }} />
+            )}
+          </button>
+        </div>
       </div>
 
       {mobileMenuOpen && (
@@ -328,10 +336,7 @@ export function SiteHeader() {
           {/* Last in the menu, not first. Someone reaching for a portal
               knows what they came for and will find it; someone still
               deciding should meet the lanes before a sign-in box. */}
-          <LoginMenu
-            variant="mobile"
-            onNavigate={() => setMobileMenuOpen(false)}
-          />
+          <PortalLinks onNavigate={() => setMobileMenuOpen(false)} />
         </div>
       )}
     </header>
