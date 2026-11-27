@@ -251,7 +251,7 @@ export function SiteHeader() {
             )}
           </nav>
 
-          <PortalEmblem onLight={onLight} />
+          <PortalEmblem />
 
           {cta && (
             <a

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 import { ArrowUpRight, Lock } from "lucide-react";
 
 /**
@@ -12,25 +12,22 @@ import { ArrowUpRight, Lock } from "lucide-react";
  * staff page, which reads as "you are not a customer" to exactly the people
  * who are. So both halves are on the bar and the visitor picks.
  *
- * THE DUALITY IS THE STATUS, NOT DECORATION.
+ * The left leaf is solid: the client portal, live. The right leaf is an
+ * outline: the agent portal, which does not exist yet.
  *
- *   left  — clients, a SOLID gold leaf. Live.
- *   right — agents, the same leaf as an OUTLINE. Drawn, not yet filled in.
+ * THE ARTWORK IS AN ASSET, NOT CODE — public/portal-emblem.svg. It is the
+ * founder's file and is replaced by dropping a new one at that path; nothing
+ * in here needs editing for a new revision. What this component owns is only
+ * the plumbing the artwork cannot carry on its own:
  *
- * The agent portal does not exist yet, and the hollow leaf is the honest
- * picture of that. When it ships, one conditional fill turns that leaf
- * forest green and the pair is whole — so the mark stops looking unfinished
- * at the moment it stops being unfinished. That is the single line marked
- * below; nothing else changes.
- *
- * Carrying the state in FILL rather than colour alone also means the two
- * halves are still distinguishable without colour vision.
- *
- * DRAWN HERE, NOT GENERATED. A 34px mark is a handful of arcs, and holding
- * the geometry means exact brand hex, light/dark theming, the fill-in above,
- * and a hover that moves the leaf itself — none of which survives a flat
- * exported file.
+ *   - two separate hit targets, because one picture has to be two links
+ *   - 24x34 of hit area per half, over a 34px mark
+ *   - the names, for anyone not using a pointer
+ *   - the hover
  */
+
+/** Swap this file to change the mark. Keep it square. */
+const EMBLEM_SRC = "/portal-emblem.svg";
 
 /**
  * The portals' public addresses.
@@ -50,8 +47,12 @@ export const CLIENT_PORTAL_URL =
  * A live-looking link to a host with no deployment hands a rep a DNS error
  * and no way to tell whether they or the site is broken. Set
  * NEXT_PUBLIC_AGENT_PORTAL_URL once agents.naturesmastermind.org is deployed
- * AND its DNS CNAME exists: the leaf fills, the lock goes, and the row in
- * the mobile menu becomes a link.
+ * AND its DNS CNAME exists: that half becomes a link and the row in the
+ * mobile menu follows.
+ *
+ * The right leaf is drawn hollow IN THE ARTWORK, so when that day comes the
+ * mark wants a revision with the leaf filled — a new file at EMBLEM_SRC, not
+ * a code change.
  */
 export const AGENT_PORTAL_URL: string | undefined =
   process.env.NEXT_PUBLIC_AGENT_PORTAL_URL;
@@ -77,70 +78,58 @@ const HALF = SEAL / 2;
 const PAD = 7;
 
 /**
- * One leaf, as a lens: two arcs springing from a tip and a base 22 apart,
- * bulging 5 either side. Radius 14.6 is what produces that bulge exactly —
- * solved from the chord rather than eyeballed, which is why the two leaves
- * mirror perfectly and why the hover scale does not break the symmetry.
+ * Half the mark, as a window onto the whole picture.
  *
- * Sized to sit INSIDE the ring with air around it. The first draft ran the
- * leaves from y4.5 to y29.5 and they crowded the ring at top and bottom —
- * technically within it, but with no breathing room the pair read as one
- * cramped blob rather than two leaves held in a circle.
+ * One file has to serve two links, so each side renders the FULL emblem
+ * inside a 17px-wide clip and slides it so the correct half shows. The two
+ * windows sit flush, which is why the seam is invisible and why the halves
+ * cannot drift apart: they are the same image twice, not two crops.
  *
- * No midrib. A vein is barely one unit wide here: it reads as grit on the
- * leaf rather than as a vein, and it was the first thing to go.
+ * That is also why hovering changes brightness rather than scale — scaling
+ * one window would shear the picture along the seam.
  */
-const LEAF = (cx: number) =>
-  `M${cx} 6 A14.6 14.6 0 0 0 ${cx} 28 A14.6 14.6 0 0 0 ${cx} 6 Z`;
-/** Each leaf sits 7.5 from the seam, so the pair is symmetric about it. */
-const LEFT_LEAF = LEAF(HALF - 7.5);
-const RIGHT_LEAF = LEAF(7.5);
-/** Half of the enclosing ring, centred on the seam in each box. */
-const LEFT_RING = `M${HALF} 1 A16 16 0 0 0 ${HALF} 33`;
-const RIGHT_RING = "M0 1 A16 16 0 0 1 0 33";
+function EmblemHalf({ side, dim }: { side: "left" | "right"; dim: "on" | "off" | "none" }) {
+  return (
+    <span
+      style={{
+        display: "block",
+        width: HALF,
+        height: SEAL,
+        overflow: "hidden",
+        position: "relative",
+        opacity: dim === "off" ? 0.4 : 1,
+        filter: dim === "on" ? "brightness(1.18)" : "none",
+        transition:
+          "opacity 0.35s var(--ease-out-quart), filter 0.35s var(--ease-out-quart)",
+      }}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={EMBLEM_SRC}
+        alt=""
+        aria-hidden
+        width={SEAL}
+        height={SEAL}
+        style={{
+          display: "block",
+          width: SEAL,
+          height: SEAL,
+          position: "absolute",
+          top: 0,
+          left: side === "left" ? 0 : -HALF,
+          maxWidth: "none",
+        }}
+      />
+    </span>
+  );
+}
 
-export function PortalEmblem({ onLight = false }: { onLight?: boolean }) {
-  const gradientId = useId();
+export function PortalEmblem() {
   const [hovered, setHovered] = useState<"client" | "agent" | null>(null);
-
   const agentLive = Boolean(AGENT.href);
-  /* 0.42, not 0.30. The bar is transparent until you scroll, and at 0.30 the
-     ring vanished over bright photography — leaving two leaves floating with
-     nothing holding them together, which is the whole idea of the mark. */
-  const ring = onLight ? "rgba(34,59,55,0.4)" : "rgba(245,239,230,0.42)";
-  const outline = onLight ? "#2d4a2d" : "var(--gold-muted)";
 
-  /**
-   * The hover. The leaf GROWS FROM ITS BASE and the other half steps back.
-   *
-   * transform-origin is the bottom centre of the leaf's own fill-box, so the
-   * tip travels and the base stays put — a leaf opening rather than an icon
-   * being zoomed. The rotation lives in the same CSS transform as the scale
-   * on purpose: a CSS transform overrides the SVG transform attribute
-   * outright, so splitting them silently drops the tilt the moment a hover
-   * begins.
-   */
-  const leaf = (side: "client" | "agent", tilt: number) => {
-    const active = hovered === side;
-    const dimmed = hovered !== null && !active;
-    return {
-      transformBox: "fill-box",
-      transformOrigin: "50% 100%",
-      transform: `rotate(${tilt}deg) scale(${active ? 1.07 : 1})`,
-      opacity: dimmed ? 0.4 : 1,
-      transition:
-        "transform 0.45s var(--ease-out-quart), opacity 0.35s var(--ease-out-quart), filter 0.45s var(--ease-out-quart)",
-      filter: active && !onLight ? "drop-shadow(0 0 5px rgba(226,189,114,0.4))" : "none",
-    } as const;
-  };
-
-  /* The ring follows the hover too, so the half you are pointing at is the
-     half that lights up — ring and leaf together, rather than a leaf moving
-     inside a ring that ignores it. */
-  const ringStyle = (side: "client" | "agent") => ({
-    opacity: hovered === side ? 1 : hovered ? 0.45 : 0.85,
-    transition: "opacity 0.35s var(--ease-out-quart)",
-  });
+  const dim = (side: "client" | "agent") =>
+    hovered === side ? "on" : hovered ? "off" : "none";
 
   const half = {
     display: "inline-flex",
@@ -167,27 +156,12 @@ export function PortalEmblem({ onLight = false }: { onLight?: boolean }) {
         onBlur={() => setHovered(null)}
         style={{ ...half, paddingLeft: PAD }}
       >
-        <svg width={HALF} height={SEAL} viewBox={`0 0 ${HALF} ${SEAL}`} aria-hidden>
-          <defs>
-            <linearGradient id={gradientId} x1="0" y1="0" x2="0.3" y2="1">
-              <stop offset="0%" stopColor="var(--gold-muted)" />
-              <stop offset="100%" stopColor="var(--gold)" />
-            </linearGradient>
-          </defs>
-          <path
-            d={LEFT_RING}
-            fill="none"
-            stroke={ring}
-            strokeWidth={1.1}
-            style={ringStyle("client")}
-          />
-          <path d={LEFT_LEAF} fill={`url(#${gradientId})`} style={leaf("client", -9)} />
-        </svg>
+        <EmblemHalf side="left" dim={dim("client")} />
       </a>
 
-      {/* AGENTS — the same leaf, hollow, until the portal exists. Not an
-          anchor and not focusable: a keyboard user should not tab into a
-          dead stop. */}
+      {/* AGENTS — the hollow leaf, until the portal exists. Not an anchor
+          and not focusable: a keyboard user should not tab into a dead
+          stop. */}
       <span
         role="img"
         aria-label={
@@ -196,23 +170,7 @@ export function PortalEmblem({ onLight = false }: { onLight?: boolean }) {
         onMouseEnter={() => setHovered("agent")}
         style={{ ...half, paddingRight: PAD, cursor: agentLive ? "pointer" : "default" }}
       >
-        <svg width={HALF} height={SEAL} viewBox={`0 0 ${HALF} ${SEAL}`} aria-hidden>
-          <path
-            d={RIGHT_RING}
-            fill="none"
-            stroke={ring}
-            strokeWidth={1.1}
-            style={ringStyle("agent")}
-          />
-          <path
-            d={RIGHT_LEAF}
-            /* THE LINE. Fill this leaf and the pair is whole. */
-            fill={agentLive ? "var(--forest)" : "none"}
-            stroke={outline}
-            strokeWidth={agentLive ? 0 : 1.5}
-            style={leaf("agent", 9)}
-          />
-        </svg>
+        <EmblemHalf side="right" dim={dim("agent")} />
       </span>
 
       {/* A 34px mark says nothing on its own, so hovering or focusing either
