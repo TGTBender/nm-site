@@ -122,12 +122,26 @@ export function SiteHeader() {
   const onLight = LIGHT_ROUTES.has(pathname) && !painted;
   const ink = onLight ? INK_ON_LIGHT : "var(--creme)";
   const inkMuted = onLight ? "var(--gold-on-light)" : "var(--gold-muted)";
-  const inkLink = onLight ? INK_ON_LIGHT : undefined;
 
   const anchors = ANCHORS[pathname] ?? [];
   const cta = CTA[pathname];
   const pages = PAGES.filter((p) => p.href !== pathname);
   const links = [...anchors, ...pages];
+
+  /**
+   * WHY THERE IS NO DESKTOP NAV ROW ANY MORE.
+   *
+   * Measured on the old bar, the midpoint of the header fell INSIDE the nav
+   * at every desktop width: at 1024 the logo ended at 311 and the cluster
+   * began at 311, leaving no middle at all, and at 1240 — where the
+   * container caps — splitting the links around the centre still left the
+   * left flank 7px over while the right had 107px spare, because the logo
+   * block is 321px of that flank on its own.
+   *
+   * A mark cannot be centred in a row that is already full. So the links
+   * moved behind the menu at every width instead of being rationed, and
+   * `links` now feeds only the drawer.
+   */
 
   const mobileItemStyle = {
     fontSize: "15px",
@@ -170,7 +184,9 @@ export function SiteHeader() {
         willChange: "transform, background-color",
       }}
     >
-      <div className="mx-auto flex max-w-[1240px] items-center justify-between px-6 sm:px-10">
+      {/* `relative`, so the centred pendant below pins to this bar rather
+          than to the fixed header. */}
+      <div className="relative mx-auto flex max-w-[1240px] items-center justify-between px-6 sm:px-10">
         <Link
           href="/"
           style={{
@@ -208,7 +224,13 @@ export function SiteHeader() {
             >
               Nature&apos;s Mastermind
             </p>
+            {/* The tagline is the widest thing on the left, and between md
+                and lg the bar is narrow enough that it ran 8px into the
+                centred pendant. Below lg the name stays and the tagline
+                waits — the mark in the middle is the thing that must not be
+                crowded. */}
             <p
+              className="hidden lg:block"
               style={{
                 fontSize: "var(--text-micro)",
                 fontWeight: 500,
@@ -222,37 +244,26 @@ export function SiteHeader() {
           </div>
         </Link>
 
-        {/* The right cluster. The emblem lives OUTSIDE the nav because the
-            nav is desktop-only and the portals are wanted on the bar at
-            every width — a client on a phone should not have to open a
-            menu to sign in. */}
-        <div className="flex items-center gap-5 lg:gap-8">
-          <nav className="hidden items-center gap-10 lg:flex">
-            {links.map((link) =>
-              link.href.startsWith("#") ? (
-                <a
-                  key={link.name}
-                  href={link.href}
-                  className="nm-link"
-                  style={{ fontSize: "13px", fontWeight: 500, color: inkLink }}
-                >
-                  {link.name}
-                </a>
-              ) : (
-                <Link
-                  key={link.name}
-                  href={link.href}
-                  className="nm-link"
-                  style={{ fontSize: "13px", fontWeight: 500, color: inkLink }}
-                >
-                  {link.name}
-                </Link>
-              ),
-            )}
-          </nav>
-
+        {/* THE PENDANT, TRULY CENTRED.
+            Absolutely placed rather than sitting in the flex row, because
+            flex can only centre it when the two flanks weigh the same, and
+            they never do — the logo carries a wordmark and the right side
+            carries a button. Absolute placement pins it to the bar's own
+            midpoint whatever flanks it.
+            It stays visible at every width: a client on a phone should not
+            have to open a menu to sign in. */}
+        <div
+          style={{
+            position: "absolute",
+            left: "50%",
+            top: "50%",
+            transform: "translate(-50%, -50%)",
+          }}
+        >
           <PortalEmblem />
+        </div>
 
+        <div className="flex items-center gap-5 lg:gap-8">
           {cta && (
             <a
               href={cta.href}
@@ -271,8 +282,12 @@ export function SiteHeader() {
             </a>
           )}
 
+          {/* THE MENU IS UNIVERSAL. The page links live behind it at every
+              width, desktop included — they were a row of five competing
+              with the mark for the middle of the bar, and no arrangement of
+              them left the centre free. Behind one button the bar is a
+              wordmark, a pendant and a way in. */}
           <button
-            className="lg:hidden"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileMenuOpen}
@@ -310,7 +325,7 @@ export function SiteHeader() {
             flexDirection: "column",
           }}
         >
-          {[...links, ...(cta ? [cta] : [])].map((link) =>
+          {links.map((link) =>
             link.href.startsWith("#") ? (
               <a
                 key={link.name}
@@ -332,6 +347,20 @@ export function SiteHeader() {
                 {link.name}
               </Link>
             ),
+          )}
+          {/* The call to action still sits in the bar from lg up, so it
+              appears in here only where the bar cannot hold it. Listing it
+              both places on a desktop would put the same gold button a few
+              inches above itself. */}
+          {cta && (
+            <a
+              href={cta.href}
+              onClick={() => setMobileMenuOpen(false)}
+              className="nm-link lg:hidden"
+              style={mobileItemStyle}
+            >
+              {cta.name}
+            </a>
           )}
           {/* Last in the menu, not first. Someone reaching for a portal
               knows what they came for and will find it; someone still
