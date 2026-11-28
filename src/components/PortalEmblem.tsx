@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Lock } from "lucide-react";
 
 /**
@@ -19,13 +19,20 @@ import { ArrowUpRight, Lock } from "lucide-react";
  *   right, green — a crescent moon and a root system branching down. The
  *                  agents, who work below ground.
  *
- * Pointing at either half cross-fades the pair into the joined amulet. The
- * brand video spells that merge out over five seconds — the two drift
- * together, touch, rotate and resolve into one crest — and this is that
- * idea compressed into a single gesture. It is NOT the video: the real
- * merge multiplies two leaves into six interleaved blades, which no CSS
- * transform can do, so the honest small-scale version is a cross-fade with
- * a turn behind it.
+ * AT REST IT IS THE JOINED CREST; POINTING AT IT OPENS THE TWO PENDANTS.
+ *
+ * The brand video runs the other way — the two drift together, touch,
+ * rotate and resolve into one — and the first build followed it, merging on
+ * hover. That was wrong twice over. A merge is a flourish, and a flourish
+ * that plays whenever a cursor crosses the middle of the bar, which is
+ * exactly where this sits, reads as the animation running by itself. And
+ * hovering is the moment someone is deciding WHERE TO GO, so the gesture
+ * should reveal the choice rather than collapse it.
+ *
+ * Played in reverse it is still the video's idea — these two are one thing
+ * — and it now answers the question being asked. It is NOT a reproduction:
+ * the real merge multiplies two leaves into six interleaved blades, which
+ * no CSS transform can do.
  *
  * THE ARTWORK IS ASSETS, NOT CODE. Three files in public/, downscaled from
  * the founder's masters (1.31MB of PNG became 14.8KB without losing the
@@ -72,24 +79,63 @@ const AGENT = {
 };
 
 /**
- * 34px tall so the bar keeps the height it already has.
+ * 44px tall. It does not set the bar's height — the mark is positioned
+ * absolutely at the bar's midpoint, so it is out of flow and can grow
+ * without pushing the header taller.
  *
- * The pendants are narrow — about 14 and 15 wide at this height — so each
- * half gets a 24px-wide hit area with the slack on its OUTER edge. That
- * keeps both targets at the 24px pointer minimum while the two pendants
- * still meet in the middle, and it is why the box is 48 wide for a mark
- * that only draws across the middle 32.
+ * The pendants are narrow at this height, about 18 and 20 wide, so each
+ * half still needs slack to reach the 24px pointer-target minimum. The
+ * slack goes on the OUTER edge, which is why the box is 52 wide for a mark
+ * that only draws across the middle 41.
  */
-const H = 34;
-const HIT = 24;
+const H = 44;
+/** Wide enough for the broader of the two pendants at this height. */
+const CELL = 20;
+const PAD = 6;
+const HIT = CELL + PAD;
 const BOX = HIT * 2;
-/** The joined amulet is near-square, so it lands in the same 32px of width. */
-const MERGE_W = 32;
+/** The joined amulet is near-square: 112 x 120 in the source. */
+const MERGE_W = Math.round((112 / 120) * H);
+
+/**
+ * How long the pointer must settle before the merge commits.
+ *
+ * Without this the animation fired on EVERY pass of the cursor. Centring
+ * the mark put it directly under the natural path across the page, so
+ * merely crossing the header played the whole thing — which reads as the
+ * animation running by itself rather than answering anyone.
+ *
+ * 220ms is long enough that a cursor travelling through does not arm it,
+ * and short enough that a deliberate hover feels immediate. Keyboard focus
+ * skips the delay entirely: arriving by Tab is already deliberate.
+ */
+const INTENT_MS = 220;
 
 export function PortalEmblem() {
   const [hovered, setHovered] = useState<"client" | "agent" | null>(null);
-  const merged = hovered !== null;
+  const split = hovered !== null;
   const agentLive = Boolean(AGENT.href);
+
+  /* Hover intent. The timer is armed on enter and cleared on leave, so a
+     cursor passing through never reaches the merge. Cleared on unmount too:
+     a route change mid-hover would otherwise set state on a gone component. */
+  const intent = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clear = () => {
+    if (intent.current) {
+      clearTimeout(intent.current);
+      intent.current = null;
+    }
+  };
+  useEffect(() => clear, []);
+
+  const arm = (side: "client" | "agent") => {
+    clear();
+    intent.current = setTimeout(() => setHovered(side), INTENT_MS);
+  };
+  const disarm = () => {
+    clear();
+    setHovered(null);
+  };
 
   const hit = (side: "left" | "right") =>
     ({
@@ -99,21 +145,35 @@ export function PortalEmblem() {
       width: HIT,
       height: H,
       boxSizing: "border-box",
-      paddingLeft: side === "left" ? HIT - 16 : 0,
-      paddingRight: side === "right" ? HIT - 16 : 0,
+      paddingLeft: side === "left" ? PAD : 0,
+      paddingRight: side === "right" ? PAD : 0,
       background: "none",
       border: "none",
       lineHeight: 0,
       cursor: "pointer",
     }) as const;
 
-  /* The pair steps back as the crest arrives; the crest turns in as it
-     comes. Both carry .nm-merge, which owns the timing and drops the turn
-     under prefers-reduced-motion. */
-  const pair = {
-    opacity: merged ? 0 : 1,
-    transform: merged ? "scale(0.94)" : "scale(1)",
-  };
+  /**
+   * THE MARK RESTS JOINED AND OPENS UNDER THE POINTER.
+   *
+   * It used to rest as two pendants and merge on hover, which was the wrong
+   * way round for two reasons. The merge is a flourish, and a flourish that
+   * plays every time a cursor crosses the middle of the bar — which is
+   * exactly where this now sits — is the animation running by itself rather
+   * than answering anyone. And hovering is the moment a visitor is deciding
+   * WHERE TO GO, so the hover should reveal the choice, not collapse it.
+   *
+   * So at rest it is one finished crest, and pointing at it opens the two
+   * pendants apart to be chosen between. The drift outward is small on
+   * purpose: it says these two came from that one, without moving either
+   * target under the cursor.
+   */
+  const pair = (side: "left" | "right") => ({
+    opacity: split ? 1 : 0,
+    transform: split
+      ? `translateX(${side === "left" ? -2 : 2}px) scale(1)`
+      : "translateX(0) scale(0.92)",
+  });
 
   const tip = hovered === "client" ? CLIENT : hovered === "agent" ? AGENT : null;
 
@@ -126,15 +186,15 @@ export function PortalEmblem() {
         width: BOX,
         height: H,
       }}
-      onMouseLeave={() => setHovered(null)}
+      onMouseLeave={disarm}
     >
       {/* CLIENTS — sun and canopy, and a real link. */}
       <a
         href={CLIENT.href}
         aria-label={`${CLIENT.name} — ${CLIENT.blurb}`}
-        onMouseEnter={() => setHovered("client")}
+        onMouseEnter={() => arm("client")}
         onFocus={() => setHovered("client")}
-        onBlur={() => setHovered(null)}
+        onBlur={disarm}
         style={hit("left")}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -144,7 +204,7 @@ export function PortalEmblem() {
           aria-hidden
           height={H}
           className="nm-merge"
-          style={{ display: "block", height: H, width: "auto", ...pair }}
+          style={{ display: "block", height: H, width: "auto", ...pair("left") }}
         />
       </a>
 
@@ -156,7 +216,7 @@ export function PortalEmblem() {
         aria-label={
           agentLive ? `${AGENT.name} — ${AGENT.blurb}` : `${AGENT.name} — coming soon`
         }
-        onMouseEnter={() => setHovered("agent")}
+        onMouseEnter={() => arm("agent")}
         style={{ ...hit("right"), cursor: agentLive ? "pointer" : "default" }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -166,11 +226,12 @@ export function PortalEmblem() {
           aria-hidden
           height={H}
           className="nm-merge"
-          style={{ display: "block", height: H, width: "auto", ...pair }}
+          style={{ display: "block", height: H, width: "auto", ...pair("right") }}
         />
       </span>
 
-      {/* The joined crest. Sits over the same 32px the pair draws across, so
+      {/* The joined crest — what the bar shows at rest. Sits over the same
+          width the pair draws across, so
           nothing jumps, and takes no pointer events — the two halves
           underneath stay the targets throughout. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -187,8 +248,10 @@ export function PortalEmblem() {
           height: H,
           objectFit: "contain",
           pointerEvents: "none",
-          opacity: merged ? 1 : 0,
-          transform: merged ? "rotate(0deg) scale(1)" : "rotate(-14deg) scale(0.82)",
+          /* The resting face of the mark. It unwinds and steps back as the
+             two pendants open out of it. */
+          opacity: split ? 0 : 1,
+          transform: split ? "rotate(10deg) scale(0.88)" : "rotate(0deg) scale(1)",
         }}
       />
 
