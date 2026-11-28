@@ -1,5 +1,6 @@
 import { inquirySchema, describeInquiry } from "@/lib/inquiry-schema";
 import { isRateLimited, clientIp } from "@/lib/rate-limit";
+import { recordLead } from "@/lib/leads";
 import {
   resend,
   MAIL_FROM,
@@ -51,6 +52,47 @@ export async function POST(request: Request) {
     console.info("[inquiry] honeypot tripped", { kind: data.kind });
     return Response.json({ ok: true, delivered: false });
   }
+
+  /**
+   * Record it before sending, so the lead survives a mail failure.
+   *
+   * Awaited and ignored: recordLead never throws and never changes what the
+   * visitor is told — see lib/leads.ts. The email below remains what decides
+   * the response, exactly as before.
+   *
+   * The oil field form collects a volume and `leads` has no column for one.
+   * Rather than drop it or add a column only one lane uses, it goes into the
+   * message, which is where a rep reads the rest of the context anyway.
+   */
+  await recordLead(
+    data.kind === "oil-field"
+      ? {
+          source: "oil_field",
+          email: data.email,
+          full_name: data.name,
+          company: data.company,
+          phone: data.phone || undefined,
+          location: data.site,
+          message: [data.volume && `Estimated volume: ${data.volume}`, data.message]
+            .filter(Boolean)
+            .join("\n\n") || undefined,
+        }
+      : data.kind === "bge"
+        ? {
+            source: "bge",
+            email: data.email,
+            full_name: data.name,
+            location: data.location,
+            message: data.message || undefined,
+          }
+        : {
+            source: "longevity",
+            email: data.email,
+            full_name: data.name,
+            involvement: data.involvement,
+            message: data.message || undefined,
+          },
+  );
 
   const { subject, body } = describeInquiry(data);
 

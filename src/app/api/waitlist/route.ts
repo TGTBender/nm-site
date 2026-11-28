@@ -1,5 +1,6 @@
 import { waitlistSchema } from "@/lib/waitlist-schema";
 import { isRateLimited, clientIp } from "@/lib/rate-limit";
+import { recordLead } from "@/lib/leads";
 import {
   resend,
   MAIL_FROM,
@@ -58,6 +59,23 @@ Email: ${email}
 Name:  ${name || "(not provided)"}
 Zip:   ${zip || "(not provided)"}
   `.trim();
+
+  /**
+   * Record it before sending, so the signup survives a mail failure.
+   *
+   * After the honeypot check above, so a bot's details never reach the
+   * table — the lead desk should hold people, not traps that worked.
+   *
+   * The zip goes in `location`: it is the only place this form says where
+   * someone is, and a rep sorting the waitlist by area needs it in the
+   * column they sort by rather than buried in a note.
+   */
+  await recordLead({
+    source: "viridian",
+    email,
+    full_name: name || undefined,
+    location: zip || undefined,
+  });
 
   if (!resend) {
     if (MAIL_REQUIRED) return mailMisconfigured("waitlist");
