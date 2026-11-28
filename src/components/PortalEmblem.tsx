@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ArrowUpRight, Lock } from "lucide-react";
 
 /**
- * The portal emblem: two leaves in one ring.
+ * The portal mark: two pendants that become one.
  *
  * There are two portals and they are NOT interchangeable. Clients see their
  * own deliveries, batches and locked rate; reps see many accounts' leads. A
@@ -12,22 +12,29 @@ import { ArrowUpRight, Lock } from "lucide-react";
  * staff page, which reads as "you are not a customer" to exactly the people
  * who are. So both halves are on the bar and the visitor picks.
  *
- * The left leaf is solid: the client portal, live. The right leaf is an
- * outline: the agent portal, which does not exist yet.
+ * THE DUALITY IS SUN AND MOON, CANOPY AND ROOT.
  *
- * THE ARTWORK IS AN ASSET, NOT CODE — public/portal-emblem.svg. It is the
- * founder's file and is replaced by dropping a new one at that path; nothing
- * in here needs editing for a new revision. What this component owns is only
- * the plumbing the artwork cannot carry on its own:
+ *   left, gold   — a rising sun, fronds unfurling upward. The client side,
+ *                  the part of the business that is visible and served.
+ *   right, green — a crescent moon and a root system branching down. The
+ *                  agents, who work below ground.
  *
- *   - two separate hit targets, because one picture has to be two links
- *   - 24x34 of hit area per half, over a 34px mark
- *   - the names, for anyone not using a pointer
- *   - the hover
+ * Pointing at either half cross-fades the pair into the joined amulet. The
+ * brand video spells that merge out over five seconds — the two drift
+ * together, touch, rotate and resolve into one crest — and this is that
+ * idea compressed into a single gesture. It is NOT the video: the real
+ * merge multiplies two leaves into six interleaved blades, which no CSS
+ * transform can do, so the honest small-scale version is a cross-fade with
+ * a turn behind it.
+ *
+ * THE ARTWORK IS ASSETS, NOT CODE. Three files in public/, downscaled from
+ * the founder's masters (1.31MB of PNG became 14.8KB without losing the
+ * alpha). Replacing a revision is replacing a file.
  */
 
-/** Swap this file to change the mark. Keep it square. */
-const EMBLEM_SRC = "/portal-emblem.svg";
+const CLIENT_LEAF = "/portal-leaf-client.png";
+const AGENT_LEAF = "/portal-leaf-agent.png";
+const HARMONY = "/portal-harmony.png";
 
 /**
  * The portals' public addresses.
@@ -49,10 +56,6 @@ export const CLIENT_PORTAL_URL =
  * NEXT_PUBLIC_AGENT_PORTAL_URL once agents.naturesmastermind.org is deployed
  * AND its DNS CNAME exists: that half becomes a link and the row in the
  * mobile menu follows.
- *
- * The right leaf is drawn hollow IN THE ARTWORK, so when that day comes the
- * mark wants a revision with the leaf filled — a new file at EMBLEM_SRC, not
- * a code change.
  */
 export const AGENT_PORTAL_URL: string | undefined =
   process.env.NEXT_PUBLIC_AGENT_PORTAL_URL;
@@ -68,99 +71,85 @@ const AGENT = {
   href: AGENT_PORTAL_URL,
 };
 
-/* 34px so the bar keeps the height it already has — the gold call-to-action
-   pill beside it is the same. Each half is therefore only 17px wide, under
-   the 24px minimum for a pointer target, so the anchors carry 7px of padding
-   on their OUTER edge: 24px of hit area each, meeting at the centre, with
-   the drawn mark unchanged at 34px. */
-const SEAL = 34;
-const HALF = SEAL / 2;
-const PAD = 7;
-
 /**
- * Half the mark, as a window onto the whole picture.
+ * 34px tall so the bar keeps the height it already has.
  *
- * One file has to serve two links, so each side renders the FULL emblem
- * inside a 17px-wide clip and slides it so the correct half shows. The two
- * windows sit flush, which is why the seam is invisible and why the halves
- * cannot drift apart: they are the same image twice, not two crops.
- *
- * That is also why hovering changes brightness rather than scale — scaling
- * one window would shear the picture along the seam.
+ * The pendants are narrow — about 14 and 15 wide at this height — so each
+ * half gets a 24px-wide hit area with the slack on its OUTER edge. That
+ * keeps both targets at the 24px pointer minimum while the two pendants
+ * still meet in the middle, and it is why the box is 48 wide for a mark
+ * that only draws across the middle 32.
  */
-function EmblemHalf({ side, dim }: { side: "left" | "right"; dim: "on" | "off" | "none" }) {
-  return (
-    <span
-      style={{
-        display: "block",
-        width: HALF,
-        height: SEAL,
-        overflow: "hidden",
-        position: "relative",
-        opacity: dim === "off" ? 0.4 : 1,
-        filter: dim === "on" ? "brightness(1.18)" : "none",
-        transition:
-          "opacity 0.35s var(--ease-out-quart), filter 0.35s var(--ease-out-quart)",
-      }}
-    >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={EMBLEM_SRC}
-        alt=""
-        aria-hidden
-        width={SEAL}
-        height={SEAL}
-        style={{
-          display: "block",
-          width: SEAL,
-          height: SEAL,
-          position: "absolute",
-          top: 0,
-          left: side === "left" ? 0 : -HALF,
-          maxWidth: "none",
-        }}
-      />
-    </span>
-  );
-}
+const H = 34;
+const HIT = 24;
+const BOX = HIT * 2;
+/** The joined amulet is near-square, so it lands in the same 32px of width. */
+const MERGE_W = 32;
 
 export function PortalEmblem() {
   const [hovered, setHovered] = useState<"client" | "agent" | null>(null);
+  const merged = hovered !== null;
   const agentLive = Boolean(AGENT.href);
 
-  const dim = (side: "client" | "agent") =>
-    hovered === side ? "on" : hovered ? "off" : "none";
+  const hit = (side: "left" | "right") =>
+    ({
+      display: "inline-flex",
+      alignItems: "center",
+      justifyContent: side === "left" ? "flex-end" : "flex-start",
+      width: HIT,
+      height: H,
+      boxSizing: "border-box",
+      paddingLeft: side === "left" ? HIT - 16 : 0,
+      paddingRight: side === "right" ? HIT - 16 : 0,
+      background: "none",
+      border: "none",
+      lineHeight: 0,
+      cursor: "pointer",
+    }) as const;
 
-  const half = {
-    display: "inline-flex",
-    alignItems: "center",
-    background: "none",
-    border: "none",
-    lineHeight: 0,
-    cursor: "pointer",
-  } as const;
+  /* The pair steps back as the crest arrives; the crest turns in as it
+     comes. Both carry .nm-merge, which owns the timing and drops the turn
+     under prefers-reduced-motion. */
+  const pair = {
+    opacity: merged ? 0 : 1,
+    transform: merged ? "scale(0.94)" : "scale(1)",
+  };
 
   const tip = hovered === "client" ? CLIENT : hovered === "agent" ? AGENT : null;
 
   return (
     <div
-      style={{ position: "relative", display: "inline-flex", alignItems: "center" }}
+      style={{
+        position: "relative",
+        display: "inline-flex",
+        alignItems: "center",
+        width: BOX,
+        height: H,
+      }}
       onMouseLeave={() => setHovered(null)}
     >
-      {/* CLIENTS — the solid leaf, and a real link. */}
+      {/* CLIENTS — sun and canopy, and a real link. */}
       <a
         href={CLIENT.href}
         aria-label={`${CLIENT.name} — ${CLIENT.blurb}`}
         onMouseEnter={() => setHovered("client")}
         onFocus={() => setHovered("client")}
         onBlur={() => setHovered(null)}
-        style={{ ...half, paddingLeft: PAD }}
+        style={hit("left")}
       >
-        <EmblemHalf side="left" dim={dim("client")} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={CLIENT_LEAF}
+          alt=""
+          aria-hidden
+          height={H}
+          className="nm-merge"
+          style={{ display: "block", height: H, width: "auto", ...pair }}
+        />
       </a>
 
-      {/* AGENTS — the hollow leaf, until the portal exists. Not an anchor
-          and not focusable: a keyboard user should not tab into a dead
+      {/* AGENTS — moon and root. Not an anchor and not focusable while the
+          portal does not exist: a keyboard user should not tab into a dead
           stop. */}
       <span
         role="img"
@@ -168,10 +157,40 @@ export function PortalEmblem() {
           agentLive ? `${AGENT.name} — ${AGENT.blurb}` : `${AGENT.name} — coming soon`
         }
         onMouseEnter={() => setHovered("agent")}
-        style={{ ...half, paddingRight: PAD, cursor: agentLive ? "pointer" : "default" }}
+        style={{ ...hit("right"), cursor: agentLive ? "pointer" : "default" }}
       >
-        <EmblemHalf side="right" dim={dim("agent")} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={AGENT_LEAF}
+          alt=""
+          aria-hidden
+          height={H}
+          className="nm-merge"
+          style={{ display: "block", height: H, width: "auto", ...pair }}
+        />
       </span>
+
+      {/* The joined crest. Sits over the same 32px the pair draws across, so
+          nothing jumps, and takes no pointer events — the two halves
+          underneath stay the targets throughout. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={HARMONY}
+        alt=""
+        aria-hidden
+        className="nm-merge"
+        style={{
+          position: "absolute",
+          left: (BOX - MERGE_W) / 2,
+          top: 0,
+          width: MERGE_W,
+          height: H,
+          objectFit: "contain",
+          pointerEvents: "none",
+          opacity: merged ? 1 : 0,
+          transform: merged ? "rotate(0deg) scale(1)" : "rotate(-14deg) scale(0.82)",
+        }}
+      />
 
       {/* A 34px mark says nothing on its own, so hovering or focusing either
           half names it. The accessible names above carry the same text for
@@ -226,9 +245,9 @@ export function PortalEmblem() {
 /**
  * The same two destinations as labelled rows, for the mobile drawer.
  *
- * The mark is on the bar at every width, but a 34px pair of leaves is a poor
- * first introduction on a phone, where there is no hover to name it. The
- * drawer keeps the words.
+ * The mark is on the bar at every width, but a 34px pair of pendants is a
+ * poor first introduction on a phone, where there is no hover to name it.
+ * The drawer keeps the words.
  */
 export function PortalLinks({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
   const rowStyle = {

@@ -155,6 +155,24 @@ body {
   color: var(--creme);
 }
 
+/* The portal mark's merge. Two pendants cross-fade into the joined amulet
+   when either half is pointed at — the gesture the brand video spells out
+   over five seconds, compressed into one.
+
+   Reduced motion keeps the cross-fade and drops the spin: the information
+   (these two are one thing) survives, the vestibular trigger does not. */
+.nm-merge {
+  transition:
+    opacity 0.5s var(--ease-out-quart),
+    transform 0.5s var(--ease-out-quart);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nm-merge {
+    transition-duration: 0.12s;
+    transform: none !important;
+  }
+}
+
 /* A row in the sign-in menu. The whole row is the target, not the label:
    these sit in a 268px panel where a text-width hit area would be a
    needle to hit on a trackpad. Only the ground moves on hover — the two
