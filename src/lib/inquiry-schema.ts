@@ -52,6 +52,21 @@ export const bgeSchema = z.object({
   kind: z.literal("bge"),
   name,
   email,
+  /**
+   * OPTIONAL, unlike the oil field form's.
+   *
+   * SOP-01 asks an agent to build the account file before the first call,
+   * and the business name is the single most useful thing on it — without
+   * one, research starts from a person's name and a town.
+   *
+   * It is not required because of what this form is. The oil field form
+   * says "Send my request" and is a direct supply enquiry, so demanding a
+   * company is reasonable there. This one says "Join the early list": a
+   * low-barrier signup, and lib/leads.ts is right that a lead is the most
+   * expensive thing on this site to lose. Asking costs nothing; insisting
+   * could cost the enquiry.
+   */
+  company: z.string().max(160).optional().or(z.literal("")),
   location: z.string().min(2, "Location is required").max(200),
   message,
   website: honeypot,
@@ -102,11 +117,17 @@ export function describeInquiry(data: InquiryInput): {
       };
     case "bge":
       return {
-        subject: `BGE early list — ${data.name} (${data.location})`,
+        /* The business leads the subject line when there is one — it is
+           what a rep scanning the inbox recognises, and what they will
+           search for later. The name alone rarely means anything yet. */
+        subject: data.company
+          ? `BGE early list — ${data.company} (${data.location})`
+          : `BGE early list — ${data.name} (${data.location})`,
         body: [
           "New BGE early-list signup from the Nature's Mastermind website",
           "",
           `Name:     ${data.name}`,
+          `Business: ${data.company || "(not given)"}`,
           `Email:    ${data.email}`,
           `Location: ${data.location}`,
           `Message:  ${data.message || "(none)"}`,

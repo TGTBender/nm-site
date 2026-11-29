@@ -82,6 +82,11 @@ export async function POST(request: Request) {
             source: "bge",
             email: data.email,
             full_name: data.name,
+            /* Optional on this form, so it is only sent when given. An
+               empty string would land in `leads.company` as "" rather than
+               null, and every "do we know the business" check downstream
+               would then have to test for both. */
+            company: data.company || undefined,
             location: data.location,
             message: data.message || undefined,
           }

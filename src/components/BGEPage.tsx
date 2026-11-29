@@ -574,7 +574,17 @@ export function BGEPage() {
               fields={[
                 { name: "name", label: "Name" },
                 { name: "email", label: "Email", type: "email" },
-                { name: "location", label: "Location", wide: true },
+                /* Optional, and paired with Location so the row reads as
+                   "who you are, where you are". SOP-01 wants the business
+                   name before the first call; asking here costs nothing,
+                   and the lead is recorded with or without it. */
+                {
+                  name: "company",
+                  label: "Business name",
+                  optional: true,
+                  placeholder: "If you're buying for one",
+                },
+                { name: "location", label: "Location" },
                 {
                   name: "message",
                   label: "Message",
