@@ -56,16 +56,22 @@ export const CLIENT_PORTAL_URL =
   process.env.NEXT_PUBLIC_PORTAL_URL ?? "https://clients.naturesmastermind.org";
 
 /**
- * The agent portal, which does NOT exist yet, so this stays unset.
+ * The agent portal. LIVE since 2026-12-01.
  *
- * A live-looking link to a host with no deployment hands a rep a DNS error
- * and no way to tell whether they or the site is broken. Set
- * NEXT_PUBLIC_AGENT_PORTAL_URL once agents.naturesmastermind.org is deployed
- * AND its DNS CNAME exists: that half becomes a link and the row in the
- * mobile menu follows.
+ * It used to be left unset on purpose: a live-looking link to a host with
+ * no deployment hands a rep a DNS error and no way to tell whether they or
+ * the site is broken. Both conditions the old note named are now met —
+ * agents.naturesmastermind.org is deployed and its CNAME resolves — so the
+ * half is a link.
+ *
+ * Defaulted rather than env-gated, for the reason given above for the
+ * client portal: an unset variable in one environment should not silently
+ * remove the way a rep signs in, and these are stable public hostnames on
+ * a domain the business owns. The variable still overrides, which is what
+ * a staging portal would use.
  */
 export const AGENT_PORTAL_URL: string | undefined =
-  process.env.NEXT_PUBLIC_AGENT_PORTAL_URL;
+  process.env.NEXT_PUBLIC_AGENT_PORTAL_URL ?? "https://agents.naturesmastermind.org";
 
 const CLIENT = {
   name: "Client portal",
@@ -177,6 +183,21 @@ export function PortalEmblem() {
 
   const tip = hovered === "client" ? CLIENT : hovered === "agent" ? AGENT : null;
 
+  /* Written once because the two branches below differ only in their
+     wrapper, and a leaf copied into both is a leaf that gets changed in
+     one of them. */
+  const agentLeaf = (
+    /* eslint-disable-next-line @next/next/no-img-element */
+    <img
+      src={AGENT_LEAF}
+      alt=""
+      aria-hidden
+      height={H}
+      className="nm-merge"
+      style={{ display: "block", height: H, width: "auto", ...pair("right") }}
+    />
+  );
+
   return (
     <div
       style={{
@@ -208,27 +229,37 @@ export function PortalEmblem() {
         />
       </a>
 
-      {/* AGENTS — moon and root. Not an anchor and not focusable while the
-          portal does not exist: a keyboard user should not tab into a dead
-          stop. */}
-      <span
-        role="img"
-        aria-label={
-          agentLive ? `${AGENT.name} — ${AGENT.blurb}` : `${AGENT.name} — coming soon`
-        }
-        onMouseEnter={() => arm("agent")}
-        style={{ ...hit("right"), cursor: agentLive ? "pointer" : "default" }}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={AGENT_LEAF}
-          alt=""
-          aria-hidden
-          height={H}
-          className="nm-merge"
-          style={{ display: "block", height: H, width: "auto", ...pair("right") }}
-        />
-      </span>
+      {/* AGENTS — moon and root.
+
+          THIS HALF WAS NEVER AN ANCHOR, in either state. Only its cursor
+          and its label changed with `agentLive`, so setting the URL would
+          have made the mobile row a link, left the mark on the bar
+          unclickable, and given no sign which of the two was wrong. It
+          mirrors the client half now.
+
+          Still a span when there is no address: a keyboard user should not
+          tab into a dead stop, and an anchor with no href is exactly that. */}
+      {agentLive ? (
+        <a
+          href={AGENT.href}
+          aria-label={`${AGENT.name} — ${AGENT.blurb}`}
+          onMouseEnter={() => arm("agent")}
+          onFocus={() => setHovered("agent")}
+          onBlur={disarm}
+          style={hit("right")}
+        >
+          {agentLeaf}
+        </a>
+      ) : (
+        <span
+          role="img"
+          aria-label={`${AGENT.name} — coming soon`}
+          onMouseEnter={() => arm("agent")}
+          style={{ ...hit("right"), cursor: "default" }}
+        >
+          {agentLeaf}
+        </span>
+      )}
 
       {/* The joined crest — what the bar shows at rest. Sits over the same
           width the pair draws across, so
