@@ -71,7 +71,7 @@ export const LANES: Lane[] = [
   {
     name: "Canopy",
     description:
-      "The app behind the supply lanes: a garden companion for the home, and an account portal with batch-level traceability for the trade.",
+      "The garden companion: a garden book, care tracking and plant reference, with batch-level traceability from the bag in your hand.",
     href: "/canopy",
     status: "In build",
     cta: "Open Canopy",

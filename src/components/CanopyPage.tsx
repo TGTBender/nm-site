@@ -2,18 +2,8 @@
 
 import { motion } from "framer-motion";
 
-import {
-  CANOPY_HOME,
-  CANOPY_TRADE,
-  CANOPY_GUARANTEES,
-  type Feature,
-} from "@/content/canopy";
-import {
-  CanopyCard,
-  CanopyStatTile,
-  CanopyDeliveryTracker,
-  CanopyScreen,
-} from "@/components/CanopyUI";
+import { CANOPY_HOME, type Feature } from "@/content/canopy";
+import { CanopyCard, CanopyStatTile, CanopyScreen } from "@/components/CanopyUI";
 import { EASE, reveal } from "@/lib/motion";
 
 /* Eyebrows run small, so they take the muted gold rather than the brand
@@ -196,9 +186,8 @@ export function CanopyPage() {
               maxWidth: "52ch",
             }}
           >
-            One app, two sides. A garden companion at home, and an account
-            portal for the trade — where a delivery can be traced back to the
-            laboratory panel for its batch.
+            A garden companion for the people growing things — where the bag
+            in your hand traces back to the laboratory panel for its batch.
           </motion.p>
         </div>
       </section>
@@ -234,9 +223,9 @@ export function CanopyPage() {
                 color: "var(--on-dark-muted)",
               }}
             >
-              Scan the batch ID off a delivery and the laboratory panel for
-              that batch will open. The same numbers a brand-conscious grower
-              can show their own customers.
+              Scan the batch ID off the bag and the laboratory panel for that
+              batch will open. The same numbers we were given, not a summary
+              of them.
             </p>
           </motion.div>
 
@@ -308,74 +297,22 @@ export function CanopyPage() {
         </div>
       </section>
 
-      {/* ── Delivery, shown ────────────────────────────────────── */}
-      <section className="sec px-6 py-56 sm:px-10" data-bg="black">
-        <div className="mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-14 md:grid-cols-12 md:gap-16">
-          <motion.div {...reveal()} className="md:col-span-5">
-            <p
-              style={{
-                ...eyebrow,
-                color: "var(--gold-muted)",
-                marginBottom: "1.5rem",
-              }}
-            >
-              Three words, not status codes
-            </p>
-            <h2
-              style={{
-                fontFamily: "var(--font-display)",
-                fontSize: "clamp(1.875rem, 4vw, 3rem)",
-                fontWeight: 700,
-                lineHeight: 1.1,
-                letterSpacing: "-0.025em",
-                color: "var(--creme)",
-                marginBottom: "1.25rem",
-              }}
-            >
-              Where it is, in plain language.
-            </h2>
-            <p
-              style={{
-                fontSize: "15px",
-                lineHeight: 1.75,
-                fontWeight: 300,
-                color: "var(--on-dark-muted)",
-                maxWidth: "36ch",
-              }}
-            >
-              The same three words you would use describing it yourself. Built
-              to sync from dispatch once that integration exists.
-            </p>
-          </motion.div>
+      {/* ── What it does ───────────────────────────────────────────
+          ONE COLUMN, where there were two.
 
-          <motion.div {...reveal(0.1)} className="md:col-span-7">
-            <CanopyScreen>
-              <CanopyCard title="Next delivery" level={3}>
-                <div className="mb-6 grid gap-3 grid-cols-2 sm:grid-cols-3">
-                  <CanopyStatTile label="Window" value="8–12" caption="Morning" />
-                  <CanopyStatTile label="Units" value="2" caption="Supersacks" />
-                  <CanopyStatTile label="Status" value="Confirmed" />
-                </div>
-                <CanopyDeliveryTracker stage="in_route" />
-              </CanopyCard>
-              <p
-                style={{
-                  marginTop: "1rem",
-                  fontSize: "11.5px",
-                  lineHeight: 1.6,
-                  color: "var(--canopy-muted)",
-                }}
-              >
-                Interface preview. Sample account.
-              </p>
-            </CanopyScreen>
-          </motion.div>
-        </div>
-      </section>
+          This was "Two sides": the home features beside a trade dashboard —
+          reorders against a locked rate, supersack delivery windows, a
+          cadence and spec-match report. Canopy is consumer-only (founder,
+          2026-12-02), and that trade product is not forthcoming, it is
+          live at clients.naturesmastermind.org. Selling it here as
+          something still in build did two wrong things at once: it
+          undersold what had already shipped, and it promised Canopy would
+          do it.
 
-      {/* ── Two sides ──────────────────────────────────────────── */}
+          The heading takes the left column so the section keeps the page's
+          two-column rhythm without inventing a second audience to fill it. */}
       <section className="sec px-6 py-56 sm:px-10" data-bg="green">
-        <div className="mx-auto grid max-w-[1240px] grid-cols-1 gap-16 md:grid-cols-2 md:gap-14">
+        <div className="mx-auto grid max-w-[1240px] grid-cols-1 gap-14 md:grid-cols-2">
           <div>
             <motion.p
               {...reveal()}
@@ -392,94 +329,111 @@ export function CanopyPage() {
                 lineHeight: 1.12,
                 letterSpacing: "-0.02em",
                 color: "var(--creme)",
-                marginBottom: "2rem",
+                marginBottom: "1.5rem",
+                maxWidth: "16ch",
               }}
             >
               For the people growing things.
             </motion.h2>
-            <FeatureList features={CANOPY_HOME} />
+            <motion.p
+              {...reveal(0.1)}
+              style={{
+                fontSize: "1rem",
+                lineHeight: 1.75,
+                fontWeight: 300,
+                color: "var(--on-dark)",
+                maxWidth: "38ch",
+              }}
+            >
+              {/* NOT A SUMMARY OF THE LIST BESIDE IT. The first draft of
+                  this line said "a record of what you planted and what
+                  happened next, and a reference you can read without a
+                  horticulture degree" — which is the first two features
+                  repeated almost word for word, two inches away. A lead-in
+                  should say why the thing exists; the list says what is in
+                  it. */}
+              A good season is only worth having if you can repeat it, and
+              that means writing it down while it is happening.
+            </motion.p>
           </div>
 
           <div>
-            <motion.p
-              {...reveal()}
-              style={{
-                ...eyebrow,
-                color: "var(--gold-muted)",
-                marginBottom: "1.5rem",
-              }}
-            >
-              For the trade
-            </motion.p>
-            <motion.h2
-              {...reveal(0.05)}
-              style={{
-                fontFamily: "var(--font-display)",
-                fontSize: "clamp(1.75rem, 3.4vw, 2.5rem)",
-                fontWeight: 700,
-                lineHeight: 1.12,
-                letterSpacing: "-0.02em",
-                color: "var(--creme)",
-                marginBottom: "2rem",
-              }}
-            >
-              For the people buying it by the pallet.
-            </motion.h2>
-            <FeatureList features={CANOPY_TRADE} />
+            <FeatureList features={CANOPY_HOME} />
           </div>
         </div>
       </section>
 
-      {/* ── Guarantees ─────────────────────────────────────────── */}
-      <section className="sec px-6 py-56 sm:px-10" data-bg="black">
+      {/* ── Still being built ──────────────────────────────────────
+          All that survives of the Guarantees section, which named "Cadence"
+          and "Spec Match" — both of them things the trade dashboard
+          reports, and neither of them Canopy's. The honest note at the
+          bottom of it was the part worth keeping, and it already said
+          "consumer-side first": the page had simply outrun it.
+
+          The pallet line points at /bge rather than at the client portal.
+          The portal is a sign-in, and the marketing answer to "I buy by the
+          pallet" is the lane, not a login box. */}
+      <section className="sec px-6 py-40 sm:px-10" data-bg="black">
         <div className="mx-auto max-w-[1240px]">
           <motion.p
             {...reveal()}
             style={{
-              ...eyebrow,
-              color: "var(--gold-muted)",
-              marginBottom: "2.5rem",
+              fontSize: "1.0625rem",
+              lineHeight: 1.8,
+              fontWeight: 300,
+              color: "var(--on-dark)",
+              maxWidth: "52ch",
             }}
           >
-            Stated on the dashboard
+            Canopy is still being built. It arrives alongside the first
+            deliveries, consumer-side first.
           </motion.p>
-          <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 sm:gap-14">
-            {CANOPY_GUARANTEES.map((g, i) => (
-              <motion.div key={g.name} {...reveal(i * 0.08)}>
-                <h3
-                  style={{
-                    fontFamily: "var(--font-display)",
-                    fontSize: "clamp(1.5rem, 3vw, 2.25rem)",
-                    fontWeight: 700,
-                    letterSpacing: "-0.02em",
-                    color: "var(--gold)",
-                    marginBottom: "0.75rem",
-                  }}
-                >
-                  {g.name}
-                </h3>
-                <p
-                  style={{
-                    fontSize: "1rem",
-                    lineHeight: 1.75,
-                    fontWeight: 300,
-                    color: "var(--on-dark)",
-                    maxWidth: "34ch",
-                  }}
-                >
-                  {g.description}
-                </p>
-              </motion.div>
-            ))}
-          </div>
 
-          {/* Said plainly rather than implied. The app runs on mock data with
-              no authentication yet; overstating that here would be the one
-              thing a traceability product cannot afford. */}
+          {/* THE PAGE HAD NO ASK. Removing the trade half left this band as
+              two sentences in a lot of dark, and the hero already says every
+              Viridian box will connect to Canopy — so the waitlist for the
+              box IS the waitlist for the app. Sending people to a list that
+              exists beats building a second one for a product still in
+              build. */}
+          <motion.div {...reveal(0.1)} style={{ marginTop: "2.5rem" }}>
+            <a
+              href="/products"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.6rem",
+                padding: "0.9rem 1.6rem",
+                borderRadius: "9999px",
+                border: "1px solid var(--gold-muted)",
+                color: "var(--gold)",
+                fontSize: "14px",
+                fontWeight: 600,
+                letterSpacing: "0.02em",
+                textDecoration: "none",
+              }}
+            >
+              Join the Viridian waitlist
+              <span aria-hidden="true">→</span>
+            </a>
+            <p
+              style={{
+                marginTop: "0.9rem",
+                fontSize: "13px",
+                lineHeight: 1.7,
+                fontWeight: 300,
+                color: "var(--on-dark-muted)",
+                maxWidth: "44ch",
+              }}
+            >
+              Every Viridian box connects to Canopy, so the list for one is
+              the list for the other.
+            </p>
+          </motion.div>
+
           <motion.p
-            {...reveal(0.2)}
+            {...reveal(0.15)}
             style={{
-              marginTop: "4rem",
+              marginTop: "3rem",
               paddingTop: "2rem",
               borderTop: "1px solid var(--hairline)",
               fontSize: "14px",
@@ -489,8 +443,15 @@ export function CanopyPage() {
               maxWidth: "52ch",
             }}
           >
-            Canopy is still being built. It arrives alongside the first
-            deliveries, consumer-side first.
+            Buying by the pallet rather than the bag? That is{" "}
+            <a
+              href="/bge"
+              style={{ color: "var(--gold-muted)", textUnderlineOffset: "4px" }}
+              className="underline"
+            >
+              The BGE
+            </a>
+            , the wholesale lane.
           </motion.p>
         </div>
       </section>

@@ -1,8 +1,15 @@
 /**
  * Canopy — page content.
  *
- * Drawn from the Canopy reference notes. Two audiences share one app:
- * consumer first, then trade.
+ * CONSUMER ONLY, as of 2026-12-02. This described "two audiences sharing
+ * one app: consumer first, then trade", and the page built on it sold a
+ * trade dashboard — reorders against a locked rate, supersack delivery
+ * windows, a cadence and spec-match report.
+ *
+ * That product exists and is not this one. It is live at
+ * clients.naturesmastermind.org, and describing it here as something still
+ * in build both undersold what shipped and promised that Canopy would do
+ * it. Canopy is the garden companion.
  *
  * CLAIMS DISCIPLINE:
  *  - No tier prices. Plans are not settled and the DTC decision record
@@ -37,42 +44,5 @@ export const CANOPY_HOME: Feature[] = [
   {
     name: "Community",
     description: "The people growing the same things, a few weeks ahead of you.",
-  },
-];
-
-export const CANOPY_TRADE: Feature[] = [
-  {
-    name: "Reorder in one confirmation",
-    description:
-      "The standing order already knows the product, the quantity and the locked rate. Confirm it and it is placed.",
-  },
-  {
-    name: "Delivery in plain language",
-    description:
-      "Prepared, En Route, Delivered — the same three words you would use yourself, not carrier status codes.",
-  },
-  {
-    name: "Batch lookup",
-    description:
-      "Scan the batch ID off the delivery sticker and the laboratory panel for that batch opens. No document request, no waiting.",
-  },
-  {
-    name: "Account terms in the open",
-    description:
-      "Program tier, locked rate and price-lock date on the dashboard rather than buried in a contract.",
-  },
-];
-
-/** The two things the trade dashboard is built to put in front of you.
- *  NOT guarantees: Canopy is unbuilt and the lane has not delivered yet,
- *  so these describe what the screen reports, not a promise about it. */
-export const CANOPY_GUARANTEES: Feature[] = [
-  {
-    name: "Cadence",
-    description: "Whether the delivery is running to the schedule you agreed.",
-  },
-  {
-    name: "Spec Match",
-    description: "How what arrived compares to the specification it was bought against.",
   },
 ];
