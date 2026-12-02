@@ -85,19 +85,24 @@ const AGENT = {
 };
 
 /**
- * 44px tall. It does not set the bar's height — the mark is positioned
- * absolutely at the bar's midpoint, so it is out of flow and can grow
- * without pushing the header taller.
+ * 51px tall, up from 44 — 15% larger (founder, 2026-12-02). It does not
+ * set the bar's height: the mark is positioned absolutely at the bar's
+ * midpoint, so it is out of flow and grows without pushing the header
+ * taller or moving anything beside it.
  *
- * The pendants are narrow at this height, about 18 and 20 wide, so each
- * half still needs slack to reach the 24px pointer-target minimum. The
- * slack goes on the OUTER edge, which is why the box is 52 wide for a mark
- * that only draws across the middle 41.
+ * ALL THREE SCALE TOGETHER. H alone would stretch the pendants inside a
+ * box that had not grown, cropping them at the outer edge — the cell is
+ * the width the artwork draws into, not decoration around it.
+ *
+ * The pendants are narrow even at this height, about 21 and 23 wide, so
+ * each half still needs slack to clear the 24px pointer-target minimum.
+ * The slack goes on the OUTER edge, which is why the box is 60 wide for a
+ * mark that only draws across the middle 47.
  */
-const H = 44;
+const H = 51;
 /** Wide enough for the broader of the two pendants at this height. */
-const CELL = 20;
-const PAD = 6;
+const CELL = 23;
+const PAD = 7;
 const HIT = CELL + PAD;
 const BOX = HIT * 2;
 /** The joined amulet is near-square: 112 x 120 in the source. */

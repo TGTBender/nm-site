@@ -161,10 +161,15 @@ body {
 
    Reduced motion keeps the cross-fade and drops the spin: the information
    (these two are one thing) survives, the vestibular trigger does not. */
+/* 0.6s, up from 0.5 — 20% slower (founder, 2026-12-02). The mark opens
+   and closes on hover, and at half a second the two pendants arrived
+   before the eye had followed them out of the joined crest. The reduced
+   motion duration below is deliberately NOT scaled: its job is to be
+   effectively instant, and stretching it would undo the point of it. */
 .nm-merge {
   transition:
-    opacity 0.5s var(--ease-out-quart),
-    transform 0.5s var(--ease-out-quart);
+    opacity 0.6s var(--ease-out-quart),
+    transform 0.6s var(--ease-out-quart);
 }
 @media (prefers-reduced-motion: reduce) {
   .nm-merge {
