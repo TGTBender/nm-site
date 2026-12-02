@@ -87,6 +87,9 @@ export async function POST(request: Request) {
                null, and every "do we know the business" check downstream
                would then have to test for both. */
             company: data.company || undefined,
+            /* Required by the schema, so no fallback: if it is missing the
+               submission never got here. This is the field SOP-02 needs. */
+            phone: data.phone,
             location: data.location,
             message: data.message || undefined,
           }
@@ -94,6 +97,7 @@ export async function POST(request: Request) {
             source: "longevity",
             email: data.email,
             full_name: data.name,
+            phone: data.phone || undefined,
             involvement: data.involvement,
             message: data.message || undefined,
           },

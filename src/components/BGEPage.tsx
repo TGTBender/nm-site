@@ -574,6 +574,16 @@ export function BGEPage() {
               fields={[
                 { name: "name", label: "Name" },
                 { name: "email", label: "Email", type: "email" },
+                /* REQUIRED, and the only required phone field on the site.
+                   SOP-02 opens with a call; a lead here without a number
+                   cannot start the process. type="tel" so a phone shows
+                   the number pad rather than a full keyboard. */
+                {
+                  name: "phone",
+                  label: "Phone",
+                  type: "tel",
+                  placeholder: "Best number to reach you",
+                },
                 /* Optional, and paired with Location so the row reads as
                    "who you are, where you are". SOP-01 wants the business
                    name before the first call; asking here costs nothing,

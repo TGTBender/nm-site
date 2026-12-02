@@ -210,7 +210,11 @@ function WaitlistForm() {
 
   const form = useForm<WaitlistInput>({
     resolver: zodResolver(waitlistSchema),
-    defaultValues: { email: "", name: "", zip: "", website: "" },
+    /* Every field listed, phone included. A field left out of the defaults
+       starts undefined, so its input mounts uncontrolled and becomes
+       controlled on the first keystroke — which React warns about and which
+       makes form.reset() leave the old value behind. */
+    defaultValues: { email: "", name: "", phone: "", zip: "", website: "" },
   });
 
   async function onSubmit(values: WaitlistInput) {
@@ -281,6 +285,30 @@ function WaitlistForm() {
                   type="email"
                   autoComplete="email"
                   placeholder="you@example.com"
+                  {...field}
+                  style={inputStyle}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        {/* FULL WIDTH, not squeezed into the row below. A number is the
+            longest thing anyone types into this form once brackets, dashes
+            and an extension are allowed, and the row below is already two
+            fields wide on a phone-sized screen. */}
+        <FormField
+          control={form.control}
+          name="phone"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel style={labelStyle}>Phone (optional)</FormLabel>
+              <FormControl>
+                <Input
+                  type="tel"
+                  autoComplete="tel"
+                  placeholder="(318) 555-0147"
                   {...field}
                   style={inputStyle}
                 />

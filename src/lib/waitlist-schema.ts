@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { phoneOptional } from "./phone";
+
 /**
  * Shared between the form and the route handler, so the server validates the
  * same shape the client does rather than trusting it. Client-side validation
@@ -8,6 +10,11 @@ import { z } from "zod";
 export const waitlistSchema = z.object({
   email: z.string().email("Enter a valid email address"),
   name: z.string().max(120).optional().or(z.literal("")),
+  /* Optional: this is a consumer waitlist, and the whole point of it is a
+     low barrier. A number is useful when supply opens and is not worth
+     losing a signup over — unlike the BGE early list, where the first step
+     of the process is a phone call. */
+  phone: phoneOptional,
   zip: z
     .string()
     .regex(/^\d{5}$/, "Enter a 5-digit zip code")

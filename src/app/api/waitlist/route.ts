@@ -43,7 +43,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const { email, name, zip, website } = parsed.data;
+  const { email, name, phone, zip, website } = parsed.data;
 
   // Honeypot tripped. Answer exactly as success would so a bot learns
   // nothing from the response, but send nothing.
@@ -57,6 +57,7 @@ New Viridian waitlist signup
 
 Email: ${email}
 Name:  ${name || "(not provided)"}
+Phone: ${phone || "(not provided)"}
 Zip:   ${zip || "(not provided)"}
   `.trim();
 
@@ -74,6 +75,12 @@ Zip:   ${zip || "(not provided)"}
     source: "viridian",
     email,
     full_name: name || undefined,
+    /* `|| undefined`, not the raw value: an empty string would land in
+       `leads.phone` as "" rather than null, and the portal computes
+       `may_text` from Boolean(phone) — "" is falsy today, but a column
+       that is sometimes null and sometimes empty is a bug waiting for the
+       first check that uses `!= null`. */
+    phone: phone || undefined,
     location: zip || undefined,
   });
 

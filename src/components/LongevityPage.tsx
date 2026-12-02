@@ -310,6 +310,7 @@ export function LongevityPage() {
               fields={[
                 { name: "name", label: "Name" },
                 { name: "email", label: "Email", type: "email" },
+                { name: "phone", label: "Phone", type: "tel", optional: true },
                 {
                   name: "involvement",
                   label: "How would you like to be involved?",

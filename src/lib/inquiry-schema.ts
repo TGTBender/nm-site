@@ -1,5 +1,7 @@
 import * as z from "zod";
 
+import { phoneOptional, phoneRequired } from "./phone";
+
 /**
  * Every non-waitlist form on the site, as one discriminated union.
  *
@@ -41,7 +43,7 @@ export const oilFieldSchema = z.object({
   name,
   company: z.string().min(2, "Company is required").max(160),
   email,
-  phone: z.string().max(40).optional().or(z.literal("")),
+  phone: phoneOptional,
   site: z.string().min(2, "Site location is required").max(200),
   volume: z.string().min(1, "Estimated volume is required").max(80),
   message,
@@ -52,6 +54,21 @@ export const bgeSchema = z.object({
   kind: z.literal("bge"),
   name,
   email,
+  /**
+   * REQUIRED HERE, unlike everywhere else on the site.
+   *
+   * This is the form that feeds the agent portal's lead desk, and SOP-02
+   * is "First call and DM1 booking" — the first thing an agent does with a
+   * BGE lead is ring them. Every lead this form has produced so far has
+   * arrived without a number and therefore unworkable by the process the
+   * business actually runs.
+   *
+   * It sits at odds with the company field directly below, which is
+   * optional for good reasons about not costing an enquiry. The difference
+   * is what each field is for: a missing business name makes the research
+   * harder, a missing phone number makes the next step impossible.
+   */
+  phone: phoneRequired,
   /**
    * OPTIONAL, unlike the oil field form's.
    *
@@ -76,6 +93,11 @@ export const longevitySchema = z.object({
   kind: z.literal("longevity"),
   name,
   email,
+  /* Optional: this is an interest form for volunteers, educators and site
+     hosts, not a supply enquiry. Email is enough to answer it, and a
+     required field on a "count me in" form costs the people it is meant
+     to gather. */
+  phone: phoneOptional,
   involvement: z.enum(INVOLVEMENT, {
     errorMap: () => ({ message: "Choose how you would like to be involved" }),
   }),
@@ -129,6 +151,9 @@ export function describeInquiry(data: InquiryInput): {
           `Name:     ${data.name}`,
           `Business: ${data.company || "(not given)"}`,
           `Email:    ${data.email}`,
+          /* Above Location, because it is the next thing a rep acts on:
+             SOP-02 is a phone call, and this form now requires one. */
+          `Phone:    ${data.phone}`,
           `Location: ${data.location}`,
           `Message:  ${data.message || "(none)"}`,
         ].join("\n"),
@@ -141,6 +166,7 @@ export function describeInquiry(data: InquiryInput): {
           "",
           `Name:        ${data.name}`,
           `Email:       ${data.email}`,
+          `Phone:       ${data.phone || "(not provided)"}`,
           `Involvement: ${data.involvement}`,
           `Message:     ${data.message || "(none)"}`,
         ].join("\n"),
