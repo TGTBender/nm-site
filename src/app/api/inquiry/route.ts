@@ -1,3 +1,5 @@
+import { after } from "next/server";
+
 import { inquirySchema, describeInquiry } from "@/lib/inquiry-schema";
 import { isRateLimited, clientIp } from "@/lib/rate-limit";
 import { recordLead } from "@/lib/leads";
@@ -54,53 +56,56 @@ export async function POST(request: Request) {
   }
 
   /**
-   * Record it before sending, so the lead survives a mail failure.
-   *
-   * Awaited and ignored: recordLead never throws and never changes what the
-   * visitor is told — see lib/leads.ts. The email below remains what decides
-   * the response, exactly as before.
+   * Scheduled, not awaited. `after` runs the callback once the response is
+   * finished, so recordLead can retry without the visitor waiting on it —
+   * and it still runs when the response did not complete successfully,
+   * which is what preserves the old rule that a mail failure must not cost
+   * the record. recordLead never throws and never changes what the visitor
+   * is told; the email below remains what decides the response.
    *
    * The oil field form collects a volume and `leads` has no column for one.
    * Rather than drop it or add a column only one lane uses, it goes into the
    * message, which is where a rep reads the rest of the context anyway.
    */
-  await recordLead(
-    data.kind === "oil-field"
-      ? {
-          source: "oil_field",
-          email: data.email,
-          full_name: data.name,
-          company: data.company,
-          phone: data.phone || undefined,
-          location: data.site,
-          message: [data.volume && `Estimated volume: ${data.volume}`, data.message]
-            .filter(Boolean)
-            .join("\n\n") || undefined,
-        }
-      : data.kind === "bge"
+  after(() =>
+    recordLead(
+      data.kind === "oil-field"
         ? {
-            source: "bge",
+            source: "oil_field",
             email: data.email,
             full_name: data.name,
-            /* Optional on this form, so it is only sent when given. An
-               empty string would land in `leads.company` as "" rather than
-               null, and every "do we know the business" check downstream
-               would then have to test for both. */
-            company: data.company || undefined,
-            /* Required by the schema, so no fallback: if it is missing the
-               submission never got here. This is the field SOP-02 needs. */
-            phone: data.phone,
-            location: data.location,
-            message: data.message || undefined,
-          }
-        : {
-            source: "longevity",
-            email: data.email,
-            full_name: data.name,
+            company: data.company,
             phone: data.phone || undefined,
-            involvement: data.involvement,
-            message: data.message || undefined,
-          },
+            location: data.site,
+            message: [data.volume && `Estimated volume: ${data.volume}`, data.message]
+              .filter(Boolean)
+              .join("\n\n") || undefined,
+          }
+        : data.kind === "bge"
+          ? {
+              source: "bge",
+              email: data.email,
+              full_name: data.name,
+              /* Optional on this form, so it is only sent when given. An
+                 empty string would land in `leads.company` as "" rather than
+                 null, and every "do we know the business" check downstream
+                 would then have to test for both. */
+              company: data.company || undefined,
+              /* Required by the schema, so no fallback: if it is missing the
+                 submission never got here. This is the field SOP-02 needs. */
+              phone: data.phone,
+              location: data.location,
+              message: data.message || undefined,
+            }
+          : {
+              source: "longevity",
+              email: data.email,
+              full_name: data.name,
+              phone: data.phone || undefined,
+              involvement: data.involvement,
+              message: data.message || undefined,
+            },
+    ),
   );
 
   const { subject, body } = describeInquiry(data);

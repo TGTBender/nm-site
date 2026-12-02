@@ -1,3 +1,5 @@
+import { after } from "next/server";
+
 import { waitlistSchema } from "@/lib/waitlist-schema";
 import { isRateLimited, clientIp } from "@/lib/rate-limit";
 import { recordLead } from "@/lib/leads";
@@ -62,7 +64,11 @@ Zip:   ${zip || "(not provided)"}
   `.trim();
 
   /**
-   * Record it before sending, so the signup survives a mail failure.
+   * Scheduled, not awaited. `after` runs once the response is finished, so
+   * recordLead can retry for the best part of a minute without a visitor
+   * watching a spinner — and the docs are explicit that it still runs when
+   * the response did not complete successfully, which is what preserves
+   * the old rule that a mail failure must not cost the record.
    *
    * After the honeypot check above, so a bot's details never reach the
    * table — the lead desk should hold people, not traps that worked.
@@ -71,18 +77,20 @@ Zip:   ${zip || "(not provided)"}
    * someone is, and a rep sorting the waitlist by area needs it in the
    * column they sort by rather than buried in a note.
    */
-  await recordLead({
-    source: "viridian",
-    email,
-    full_name: name || undefined,
-    /* `|| undefined`, not the raw value: an empty string would land in
-       `leads.phone` as "" rather than null, and the portal computes
-       `may_text` from Boolean(phone) — "" is falsy today, but a column
-       that is sometimes null and sometimes empty is a bug waiting for the
-       first check that uses `!= null`. */
-    phone: phone || undefined,
-    location: zip || undefined,
-  });
+  after(() =>
+    recordLead({
+      source: "viridian",
+      email,
+      full_name: name || undefined,
+      /* `|| undefined`, not the raw value: an empty string would land in
+         `leads.phone` as "" rather than null, and the portal computes
+         `may_text` from Boolean(phone) — "" is falsy today, but a column
+         that is sometimes null and sometimes empty is a bug waiting for
+         the first check that uses `!= null`. */
+      phone: phone || undefined,
+      location: zip || undefined,
+    }),
+  );
 
   if (!resend) {
     if (MAIL_REQUIRED) return mailMisconfigured("waitlist");
