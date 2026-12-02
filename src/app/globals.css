@@ -161,15 +161,31 @@ body {
 
    Reduced motion keeps the cross-fade and drops the spin: the information
    (these two are one thing) survives, the vestibular trigger does not. */
-/* 0.6s, up from 0.5 — 20% slower (founder, 2026-12-02). The mark opens
-   and closes on hover, and at half a second the two pendants arrived
-   before the eye had followed them out of the joined crest. The reduced
-   motion duration below is deliberately NOT scaled: its job is to be
-   effectively instant, and stretching it would undo the point of it. */
+/* THE CURVE WAS THE PROBLEM, not the duration.
+ *
+ * This ran on --ease-out-quart, cubic-bezier(0.165, 0.84, 0.44, 1), which
+ * puts 84% of the movement into the first 16% of the time. At 0.5s the
+ * pendants finished travelling in about 80ms and spent the remaining
+ * 400ms settling invisibly; going to 0.6s lengthened the part nobody can
+ * see. Asked to slow it down again (founder, 2026-12-02), raising the
+ * number alone would have kept paying into the same empty half.
+ *
+ * So it gets its own curve: cubic-bezier(0.65, 0, 0.35, 1) — ease in and
+ * out, symmetric, half the distance at half the time. The motion is now
+ * spread across the whole second instead of bunched at the start, which
+ * is what makes it watchable rather than merely long.
+ *
+ * NOT by editing --ease-out-quart. Six other transitions share it, and
+ * the mark wanting a slower reveal is no reason for every link hover on
+ * the site to change character.
+ *
+ * The reduced-motion duration below is deliberately left alone: its job
+ * is to be effectively instant, and scaling it would undo the point.
+ */
 .nm-merge {
   transition:
-    opacity 0.6s var(--ease-out-quart),
-    transform 0.6s var(--ease-out-quart);
+    opacity 1s cubic-bezier(0.65, 0, 0.35, 1),
+    transform 1s cubic-bezier(0.65, 0, 0.35, 1);
 }
 @media (prefers-reduced-motion: reduce) {
   .nm-merge {
