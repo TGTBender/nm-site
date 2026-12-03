@@ -6,30 +6,34 @@ import { OG_IMAGE } from "@/lib/og";
 /**
  * Canopy — the garden companion.
  *
- * CONSUMER ONLY (founder, 2026-12-02). This page used to sell "one app,
- * two sides", the second being an account portal for the trade. That
- * portal is not forthcoming — it is live at clients.naturesmastermind.org
- * — so the claim undersold a shipped product and promised Canopy would
- * duplicate it.
+ * A PREVIEW OF v1, as of the brief of 2026-12-03. This was a status page:
+ * "in build", "launches with first deliveries", and a batch lookup that is
+ * on no line of the v1 plan. It now shows the app — garden plots of
+ * hand-drawn plants, the garden book, the care reminders — under a Preview
+ * label with an early-2027 window.
+ *
+ * CONSUMER ONLY (founder, 2026-12-02). The trade portal this page once
+ * sold as forthcoming is live at clients.naturesmastermind.org.
+ *
+ * WHAT IS STILL HELD. Two sections and all six preview images are gated in
+ * content/canopy-decisions.ts, each flag carrying the question it waits on.
+ * The page is coherent with every flag off; nothing here claims a
+ * capability the v1 plan does not carry.
  *
  * A server component so the route can export metadata; the page body is
  * client-side and lives in components/CanopyPage.
- *
- * The page states plainly that the app is still in build. For a product
- * whose pitch is traceability, implying capability it does not have yet
- * would undercut the thing it is selling.
  */
 export const metadata: Metadata = {
   title: "Canopy",
   description:
-    "A garden companion for the people growing things — a garden book, care tracking and plant reference, where the bag in your hand traces back to the lab panel for its batch.",
+    "A garden companion for the people growing things: keep the book on every plant you own, learn what each one wants, and grow your whole garden in a plot drawn by hand. Preview — v1 arriving early 2027.",
   alternates: { canonical: "/canopy" },
   openGraph: {
     url: "/canopy",
     images: [OG_IMAGE],
     title: "Canopy · Nature's Mastermind",
     description:
-      "A garden companion for the people growing things. In build.",
+      "Know every plant you own. Watch it grow. Preview — v1 arriving early 2027.",
   },
 };
 

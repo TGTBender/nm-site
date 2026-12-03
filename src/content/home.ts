@@ -19,12 +19,20 @@
 export type State =
   | "active"
   | "soon"
+  /** Shippable enough to show. Added 2026-12-03 for Canopy, whose page
+   *  now previews the real app rather than announcing that one is being
+   *  built — "In development" undersold a page full of screens. */
+  | "preview"
   | "development"
   | "planning";
 
 export const STATE_LABEL: Record<State, string> = {
   active: "Active",
   soon: "Coming soon",
+  /* The window is part of the label, not a separate column: a status that
+     says "Preview" and nothing else invites the question it exists to
+     answer. Capped at "early 2027" by the brief — no month, no day. */
+  preview: "Preview — early 2027",
   development: "In development",
   planning: "In planning",
 };
@@ -44,7 +52,7 @@ export const OPERATING_STATUS: StatusRow[] = [
   { name: "Producer lab documentation", state: "active" },
   { name: "The BGE (wholesale)", state: "soon" },
   { name: "The Viridian", state: "soon" },
-  { name: "Canopy app", state: "development" },
+  { name: "Canopy app", state: "preview" },
   { name: "The Longevity Project", state: "development" },
   { name: "Processing facility", state: "planning" },
 ];

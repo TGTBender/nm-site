@@ -71,3 +71,30 @@ export const VIRIDIAN_SECTIONS = [
   VIRIDIAN_HOW,
   VIRIDIAN_LAUNCH,
 ] as const;
+
+/* ── The Canopy tie-in ───────────────────────────────────────────
+ * Added per the brief of 2026-12-03, and placed after the tubes section:
+ * someone who has just watched the biochar draw the nutrient in is at the
+ * point of wondering what they do next with it.
+ *
+ * TWO SUBLINES, ONE DECISION. "Comes with" is a bundling claim and nothing
+ * in the plan settles it, so CANOPY_INCLUDED_WITH_BOX picks between them
+ * and the weaker one is the default. See content/canopy-decisions.ts. */
+
+export const VIRIDIAN_CANOPY = {
+  eyebrow: "The Viridian + Canopy",
+  headline: "Then watch it grow.",
+  /** Shown while CANOPY_INCLUDED_WITH_BOX is false. */
+  together:
+    "Canopy is our garden companion: the book on every plant you own, what each one wants, and your whole garden drawn by hand. It and The Viridian are built to work together.",
+  /** Shown once the founder confirms the box includes it. */
+  included:
+    "Every Viridian box comes with Canopy, our garden companion: the book on every plant you own, what each one wants, and your whole garden drawn by hand.",
+  cta: { label: "See Canopy", href: "/canopy" },
+  art: {
+    src: "/canopy/plot.jpg",
+    mobile: "/canopy/plot-mobile.jpg",
+    alt: "A Canopy garden plot on a phone screen, filled with hand-drawn plants at different stages of growth.",
+    slot: "One phone screen of a garden plot — the same art as the Canopy hero is fine here.",
+  },
+} as const;

@@ -45,7 +45,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const { email, name, phone, zip, website } = parsed.data;
+  const { email, name, phone, zip, website, canopy } = parsed.data;
 
   // Honeypot tripped. Answer exactly as success would so a bot learns
   // nothing from the response, but send nothing.
@@ -54,13 +54,29 @@ export async function POST(request: Request) {
     return Response.json({ ok: true, delivered: false });
   }
 
+  /**
+   * The Canopy opt-in goes to BOTH places, like everything else on this
+   * form: the email below, and `leads.interests` through recordLead.
+   *
+   * It was the email alone for a few hours, because `leads` had no column
+   * for it — and the tempting shortcut was to put it in `message`, which
+   * the portal renders under the heading "What they wrote on the form".
+   * A consent record shown to an agent as the buyer's own words is worse
+   * than one that is merely hard to query, so the column was added
+   * instead (nm-api migration 048) rather than the label being bent.
+   *
+   * The email keeps it anyway. A list of people to write to when Canopy
+   * opens is worth two independent records, for the same reason the lead
+   * itself is.
+   */
   const body = `
 New Viridian waitlist signup
 
-Email: ${email}
-Name:  ${name || "(not provided)"}
-Phone: ${phone || "(not provided)"}
-Zip:   ${zip || "(not provided)"}
+Email:  ${email}
+Name:   ${name || "(not provided)"}
+Phone:  ${phone || "(not provided)"}
+Zip:    ${zip || "(not provided)"}
+Canopy: ${canopy ? "YES — also wants to hear when Canopy opens" : "no"}
   `.trim();
 
   /**
@@ -89,6 +105,10 @@ Zip:   ${zip || "(not provided)"}
          the first check that uses `!= null`. */
       phone: phone || undefined,
       location: zip || undefined,
+      /* Undefined rather than [] when the box is unticked: an absent key
+         behaves exactly as this call did before the box existed, and the
+         column already defaults to the empty list. */
+      interests: canopy ? ["canopy"] : undefined,
     }),
   );
 
@@ -107,7 +127,7 @@ Zip:   ${zip || "(not provided)"}
       from: MAIL_FROM,
       to: MAIL_TO,
       replyTo: email,
-      subject: `Viridian waitlist — ${email}`,
+      subject: `Viridian waitlist${canopy ? " + Canopy" : ""} — ${email}`,
       text: body,
     });
 
@@ -138,6 +158,6 @@ Zip:   ${zip || "(not provided)"}
     console.error("[waitlist] confirmation send failed", err);
   }
 
-  console.info("[waitlist] signup recorded", { email, zip });
+  console.info("[waitlist] signup recorded", { email, zip, canopy: Boolean(canopy) });
   return Response.json({ ok: true, delivered: true });
 }

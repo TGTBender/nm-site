@@ -20,12 +20,19 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { waitlistSchema, type WaitlistInput } from "@/lib/waitlist-schema";
 import {
+  VIRIDIAN_CANOPY,
   VIRIDIAN_INTRO,
   VIRIDIAN_STATUS,
   VIRIDIAN_HOW,
   VIRIDIAN_LAUNCH,
   type ViridianSection,
 } from "@/content/viridian";
+import {
+  CANOPY_INCLUDED_WITH_BOX,
+  PREVIEW_ART_READY,
+} from "@/content/canopy-decisions";
+import { AGRITECH_CONFIRMED, AGRITECH_PARTNER } from "@/content/viridian-decisions";
+import { CanopyPreview } from "@/components/CanopyUI";
 import { reveal } from "@/lib/motion";
 
 const eyebrowStyle: CSSProperties = {
@@ -214,7 +221,17 @@ function WaitlistForm() {
        starts undefined, so its input mounts uncontrolled and becomes
        controlled on the first keystroke — which React warns about and which
        makes form.reset() leave the old value behind. */
-    defaultValues: { email: "", name: "", phone: "", zip: "", website: "" },
+    defaultValues: {
+      email: "",
+      name: "",
+      phone: "",
+      zip: "",
+      website: "",
+      /* FALSE, explicitly. An opt-in that arrives ticked is not an opt-in,
+         and leaving it undefined would mount the checkbox uncontrolled —
+         the same trap the comment above describes for the text fields. */
+      canopy: false,
+    },
   });
 
   async function onSubmit(values: WaitlistInput) {
@@ -385,6 +402,69 @@ function WaitlistForm() {
           />
         </div>
 
+        {/* THE CANOPY OPT-IN (brief, 2026-12-03): one signup covers both
+            products. Deliberately the last field before the button, and
+            deliberately not pre-ticked.
+
+            A hand-rolled input rather than a new ui/checkbox component:
+            this is the only checkbox on the site, and the file styles
+            every other control inline. The label wraps the input so the
+            words are part of the hit target — a 13px line of text beside
+            a 16px box is otherwise a very small thing to tap. */}
+        <FormField
+          control={form.control}
+          name="canopy"
+          render={({ field }) => (
+            <FormItem>
+              <FormControl>
+                <label
+                  htmlFor="canopy-optin"
+                  style={{
+                    display: "flex",
+                    alignItems: "flex-start",
+                    gap: "0.65rem",
+                    cursor: "pointer",
+                    padding: "0.35rem 0",
+                  }}
+                >
+                  <input
+                    id="canopy-optin"
+                    type="checkbox"
+                    /* checked/onChange rather than {...field}: react-hook-form
+                       hands a checkbox its state through `value`, which React
+                       puts in the value attribute and ignores. */
+                    checked={field.value ?? false}
+                    onChange={(e) => field.onChange(e.target.checked)}
+                    onBlur={field.onBlur}
+                    name={field.name}
+                    ref={field.ref}
+                    style={{
+                      width: 16,
+                      height: 16,
+                      marginTop: 2,
+                      flexShrink: 0,
+                      accentColor: "var(--gold)",
+                      cursor: "pointer",
+                    }}
+                  />
+                  <span
+                    style={{
+                      fontSize: "13.5px",
+                      lineHeight: 1.65,
+                      fontWeight: 300,
+                      color: "var(--on-dark)",
+                    }}
+                  >
+                    Also tell me when Canopy opens — the garden companion
+                    app.
+                  </span>
+                </label>
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
         <button
           type="submit"
           disabled={isSubmitting}
@@ -427,11 +507,172 @@ function WaitlistForm() {
   );
 }
 
+/**
+ * The Canopy tie-in (brief, 2026-12-03).
+ *
+ * Placed after the tubes section, where someone has just watched the
+ * biochar draw the nutrient in and is at the point of wondering what they
+ * do with it next.
+ *
+ * Not a Scene. The Scenes are full-bleed product renders with type set
+ * over the empty left field of the artwork, and this has a phone screen in
+ * it rather than a box — so it keeps the Scenes' ground and their measure,
+ * takes the mirrored layout, and separates itself with a hairline instead
+ * of pretending to be one of them.
+ *
+ * WHAT IT DOES NOT SAY. "Comes with" is a bundling claim; nothing in the
+ * v1 plan settles it. CANOPY_INCLUDED_WITH_BOX chooses, and the weaker
+ * sentence is the default.
+ */
+function CanopyBand() {
+  return (
+    <section
+      className="px-6 py-40 sm:px-10"
+      style={{
+        backgroundColor: "var(--ink-deep)",
+        borderTop: "1px solid var(--hairline)",
+      }}
+    >
+      <div className="mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-14 md:grid-cols-12 md:gap-12">
+        <motion.div {...reveal()} className="md:col-span-4">
+          <div className="mx-auto w-full max-w-[16rem]">
+            <CanopyPreview art={VIRIDIAN_CANOPY.art} ready={PREVIEW_ART_READY} />
+          </div>
+        </motion.div>
+
+        <div className="md:col-span-8">
+          <motion.p {...reveal(0.06)} style={{ ...eyebrowStyle, marginBottom: "1.5rem" }}>
+            {VIRIDIAN_CANOPY.eyebrow}
+          </motion.p>
+          <motion.h2
+            {...reveal(0.1)}
+            style={{
+              fontFamily: "var(--font-display)",
+              fontSize: "clamp(2rem, 4.2vw, 3.25rem)",
+              fontWeight: 700,
+              lineHeight: 1.08,
+              letterSpacing: "-0.025em",
+              color: "var(--creme)",
+              marginBottom: "1.25rem",
+            }}
+          >
+            {VIRIDIAN_CANOPY.headline}
+          </motion.h2>
+          <motion.p
+            {...reveal(0.14)}
+            style={{
+              fontSize: "1.0625rem",
+              lineHeight: 1.7,
+              fontWeight: 300,
+              color: "var(--on-dark)",
+              maxWidth: "44ch",
+            }}
+          >
+            {CANOPY_INCLUDED_WITH_BOX
+              ? VIRIDIAN_CANOPY.included
+              : VIRIDIAN_CANOPY.together}
+          </motion.p>
+          <motion.div {...reveal(0.2)} style={{ marginTop: "2rem" }}>
+            <Link
+              href={VIRIDIAN_CANOPY.cta.href}
+              className="nm-cta"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.6rem",
+                padding: "0.9rem 1.6rem",
+                borderRadius: "9999px",
+                border: "1px solid var(--gold-muted)",
+                color: "var(--gold)",
+                fontSize: "14px",
+                fontWeight: 600,
+                letterSpacing: "0.02em",
+                textDecoration: "none",
+              }}
+            >
+              {VIRIDIAN_CANOPY.cta.label}
+              <span aria-hidden="true">→</span>
+            </Link>
+          </motion.div>
+          {/* Under the screen, because it is a screen of software in
+              development and the page should say so where it is shown. */}
+          <motion.p
+            {...reveal(0.24)}
+            style={{
+              marginTop: "1.5rem",
+              fontSize: "12px",
+              lineHeight: 1.7,
+              fontWeight: 300,
+              color: "var(--on-dark-muted)",
+              maxWidth: "44ch",
+            }}
+          >
+            Canopy preview. The app is in development and what ships may
+            differ.
+          </motion.p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * [AGRITECH SHOUT-OUT: HOLD UNTIL BRANDING IS CONFIRMED]
+ *
+ * The held slot from the brief, above the footer. It renders NOTHING until
+ * AgriTech has confirmed — not a greyed logo, not a "partner coming soon",
+ * nothing a screenshot could get out with. Four things are needed first
+ * and all four are theirs to give; content/viridian-decisions.ts lists
+ * them.
+ *
+ * The strip below is the shape it takes once they do, and it draws every
+ * word and every file from AGRITECH_PARTNER rather than from this file, so
+ * there is no wording here for anyone to approve by accident.
+ */
+function AgritechStrip() {
+  if (!AGRITECH_CONFIRMED || !AGRITECH_PARTNER) return null;
+
+  const { name, relationship, logo, href } = AGRITECH_PARTNER;
+  const mark = (
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element -- their file,
+          at whatever intrinsic size they supply; next/image wants
+          dimensions we will not have until it arrives. */}
+      <img src={logo} alt={name} style={{ height: 28, width: "auto" }} />
+    </>
+  );
+
+  return (
+    <section
+      className="px-6 py-16 sm:px-10"
+      style={{
+        backgroundColor: "var(--ink-deep)",
+        borderTop: "1px solid var(--hairline)",
+      }}
+    >
+      <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-center gap-5">
+        <p style={{ ...eyebrowStyle, color: "var(--gold-muted)" }}>
+          {relationship}
+        </p>
+        {href ? (
+          <a href={href} rel="noopener noreferrer" target="_blank">
+            {mark}
+          </a>
+        ) : (
+          mark
+        )}
+      </div>
+    </section>
+  );
+}
+
 export function ViridianPage() {
   return (
     <>
       <Scene section={VIRIDIAN_INTRO} minHeight="88vh" primary />
       <Scene section={VIRIDIAN_HOW} minHeight="76vh" />
+      {/* After the tubes, before the closed box: the brief's placement. */}
+      <CanopyBand />
       <Scene section={VIRIDIAN_LAUNCH} minHeight="76vh" />
 
       <section
@@ -478,6 +719,8 @@ export function ViridianPage() {
           </motion.div>
         </div>
       </section>
+
+      <AgritechStrip />
     </>
   );
 }

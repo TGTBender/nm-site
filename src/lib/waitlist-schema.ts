@@ -21,6 +21,19 @@ export const waitlistSchema = z.object({
     .optional()
     .or(z.literal("")),
   /**
+   * "Also tell me when Canopy opens."
+   *
+   * One signup covering both products, per the brief of 2026-12-03. It is
+   * an opt-in and it defaults to false: a box that arrives ticked is not
+   * consent, and this form is the only place on the site that asks.
+   *
+   * OPTIONAL IN THE SCHEMA, not just in the UI. A POST from an older
+   * cached copy of the form will not carry the key at all, and rejecting
+   * those would lose real signups during the deploy window.
+   */
+  canopy: z.boolean().optional(),
+
+  /**
    * Honeypot. Real people leave it empty; naive bots fill every field.
    *
    * NAMED `website`, matching the other three forms. It was `company`

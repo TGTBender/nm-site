@@ -92,6 +92,17 @@ export type LeadInput = {
   location?: string | undefined;
   involvement?: string | undefined;
   message?: string | undefined;
+  /**
+   * What else they asked to hear about, as lowercase slugs — today just
+   * ["canopy"], from the box on the Viridian waitlist.
+   *
+   * Its own field rather than a line in `message`, because the portal
+   * renders `message` under the heading "What they wrote on the form"
+   * and this is not something they wrote. nm-api migration 048 carries
+   * the column; the API lower-cases and de-duplicates, so this only has
+   * to send what the form was told.
+   */
+  interests?: string[] | undefined;
 };
 
 /**

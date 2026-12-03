@@ -69,11 +69,17 @@ export const LANES: Lane[] = [
     },
   },
   {
+    /* MATCHED TO WHAT THE PAGE NOW LEADS WITH (brief, 2026-12-03). The
+       description ended on "batch-level traceability from the bag in your
+       hand", which is on no line of the v1 plan and is no longer the
+       Canopy page's first promise — the hand-drawn garden is. A card that
+       sells a different product from the page it links to costs the click
+       twice. */
     name: "Canopy",
     description:
-      "The garden companion: a garden book, care tracking and plant reference, with batch-level traceability from the bag in your hand.",
+      "The garden companion: the book on every plant you own, what each one wants, and your whole garden drawn by hand.",
     href: "/canopy",
-    status: "In build",
+    status: "Preview — early 2027",
     cta: "Open Canopy",
   },
   {

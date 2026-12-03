@@ -2,8 +2,40 @@
 
 import { motion } from "framer-motion";
 
-import { CANOPY_HOME, type Feature } from "@/content/canopy";
-import { CanopyCard, CanopyStatTile, CanopyScreen } from "@/components/CanopyUI";
+import {
+  CANOPY_CLASSROOMS,
+  CANOPY_DRYAD,
+  CANOPY_GARDEN_BODY,
+  CANOPY_GARDEN_HEADLINE,
+  CANOPY_HEADLINE,
+  CANOPY_HERO_ART,
+  CANOPY_LATER,
+  CANOPY_PLOT_ART,
+  CANOPY_PREVIEW_NOTE,
+  CANOPY_STAGES_ART,
+  CANOPY_STATUS,
+  CANOPY_STEPS,
+  CANOPY_SUBLINE,
+  CANOPY_V1,
+  CANOPY_WINDOW,
+  type Feature,
+  type Teaser,
+} from "@/content/canopy";
+import {
+  CANOPY_SHOWS_BATCH_LOOKUP,
+  CANOPY_SHOWS_DRYAD,
+  CANOPY_SHOWS_LATER_FEATURES,
+  CANOPY_SHOWS_SCHOOLS_LINE,
+  PREVIEW_ART_READY,
+  V1_HAS_CAMERA,
+} from "@/content/canopy-decisions";
+import {
+  CanopyCard,
+  CanopyPreview,
+  CanopyScreen,
+  CanopyStatTile,
+} from "@/components/CanopyUI";
+import { CONTACT } from "@/content/home";
 import { EASE, reveal } from "@/lib/motion";
 
 /* Eyebrows run small, so they take the muted gold rather than the brand
@@ -19,9 +51,9 @@ const eyebrow = {
 /**
  * Sample batch, for showing the interface.
  *
- * These are the app's own development figures, not a certified result. The
- * caption inside the panel says so, deliberately placed inside the frame so
- * it travels with any screenshot of it.
+ * Only reachable while CANOPY_SHOWS_BATCH_LOOKUP is true. These are the
+ * app's own development figures, not a certified result, and the caption
+ * saying so sits inside the frame so it travels with any screenshot.
  */
 const SAMPLE_BATCH = {
   id: "NM-BC-20260612-A",
@@ -32,6 +64,84 @@ const SAMPLE_BATCH = {
     { label: "H/C ratio", value: "0.50" },
   ],
 };
+
+function SectionHeading({
+  label,
+  headline,
+  body,
+  wide = false,
+}: {
+  label: string;
+  headline: string;
+  body?: string;
+  wide?: boolean;
+}) {
+  return (
+    <>
+      <motion.p
+        {...reveal()}
+        style={{ ...eyebrow, color: "var(--gold-muted)", marginBottom: "1.5rem" }}
+      >
+        {label}
+      </motion.p>
+      <motion.h2
+        {...reveal(0.05)}
+        style={{
+          fontFamily: "var(--font-display)",
+          fontSize: wide
+            ? "clamp(2rem, 4.6vw, 3.5rem)"
+            : "clamp(1.75rem, 3.4vw, 2.5rem)",
+          fontWeight: 700,
+          lineHeight: 1.1,
+          letterSpacing: "-0.025em",
+          color: "var(--creme)",
+          marginBottom: body ? "1.25rem" : 0,
+          maxWidth: "20ch",
+        }}
+      >
+        {headline}
+      </motion.h2>
+      {body && (
+        <motion.p
+          {...reveal(0.1)}
+          style={{
+            fontSize: "15px",
+            lineHeight: 1.75,
+            fontWeight: 300,
+            color: "var(--on-dark-muted)",
+            maxWidth: "48ch",
+          }}
+        >
+          {body}
+        </motion.p>
+      )}
+    </>
+  );
+}
+
+/**
+ * The line that keeps every screen on this page honest.
+ *
+ * Rendered under the art rather than once at the foot of the page, because
+ * a disclaimer three sections away from the thing it qualifies is a
+ * disclaimer nobody reads.
+ */
+function PreviewNote() {
+  return (
+    <p
+      style={{
+        marginTop: "0.9rem",
+        fontSize: "12px",
+        lineHeight: 1.7,
+        fontWeight: 300,
+        color: "var(--on-dark-muted)",
+        maxWidth: "44ch",
+      }}
+    >
+      {CANOPY_PREVIEW_NOTE}
+    </p>
+  );
+}
 
 function FeatureList({ features }: { features: Feature[] }) {
   return (
@@ -70,348 +180,527 @@ function FeatureList({ features }: { features: Feature[] }) {
   );
 }
 
+function TeaserCard({ teaser, delay }: { teaser: Teaser; delay: number }) {
+  return (
+    <motion.div
+      {...reveal(delay)}
+      className="rounded-xl p-7"
+      style={{
+        border: "1px solid var(--hairline)",
+        backgroundColor: "rgba(255,255,255,0.02)",
+      }}
+    >
+      {teaser.art && (
+        <CanopyPreview
+          art={teaser.art}
+          ready={PREVIEW_ART_READY}
+          ratio="wide"
+          className="mb-6"
+        />
+      )}
+      <h3
+        style={{
+          fontFamily: "var(--font-display)",
+          fontSize: "1.25rem",
+          fontWeight: 700,
+          letterSpacing: "-0.015em",
+          color: "var(--creme)",
+          marginBottom: "0.6rem",
+        }}
+      >
+        {teaser.name}
+      </h3>
+      <p
+        style={{
+          fontSize: "14px",
+          lineHeight: 1.75,
+          fontWeight: 300,
+          color: "var(--on-dark-muted)",
+          maxWidth: "40ch",
+        }}
+      >
+        {teaser.description}
+      </p>
+    </motion.div>
+  );
+}
+
+const ctaStyle = {
+  display: "inline-flex",
+  alignItems: "center",
+  gap: "0.6rem",
+  padding: "0.9rem 1.6rem",
+  borderRadius: "9999px",
+  border: "1px solid var(--gold-muted)",
+  color: "var(--gold)",
+  fontSize: "14px",
+  fontWeight: 600,
+  letterSpacing: "0.02em",
+  textDecoration: "none",
+} as const;
+
 export function CanopyPage() {
+  /* The dryad is held by flag as well as by art: a character is the kind
+     of thing its maker reveals on their own timing. */
+  const teasers: Teaser[] = [
+    ...(CANOPY_SHOWS_DRYAD ? [CANOPY_DRYAD] : []),
+    CANOPY_CLASSROOMS,
+  ];
+
   return (
     <>
-      {/* ── Hero ───────────────────────────────────────────────── */}
-      {/* Canopy was the last page still painting its own flat grounds
-          while the rest of the site ran on the world, which is most of
-          why it felt like a different site. The sections below declare a
-          ground and let the engine draw the field and the transitions;
-          the padding is set to keep content clear of the 360px zone.
+      {/* ── 1 · Hero ───────────────────────────────────────────────
+          A SCREEN, WHERE THERE WAS AN INVITATION.
 
-          The run ends on black because the footer is black — a different
-          ground here would put a color transition inside 157px of
-          footer and bleed it through the underglow. */}
+          This hero used to be the printed invitation card — deep emerald,
+          gold foil frame, "You are invited to keep the record of everything
+          you grow." It was the best-looking thing on the page and it is
+          gone on purpose: the brief turns this page from a status notice
+          into a preview of the app, and a preview leads with the app. The
+          .nm-invitation rules in globals.css have no other caller now.
+
+          No camera in the headline. V1_HAS_CAMERA is unanswered, so the
+          hero leads on what the v1 plan is unambiguous about. */}
       <section
-        className="sec flex min-h-[86vh] items-center px-6 pb-48 pt-40 sm:px-10"
+        className="sec flex min-h-[86vh] items-center px-6 pb-44 pt-40 sm:px-10"
         data-bg="black"
       >
-        <div className="mx-auto w-full max-w-[1240px]">
-          {/* The invitation, as it is printed: 285 x 108 mm, deep emerald,
-              gold foil frame. The aspect is held at wide screens and let
-              go on phones, where 2.6:1 would leave the type too small to
-              read for the sake of a shape nobody can check.
+        <div className="mx-auto grid w-full max-w-[1240px] grid-cols-1 items-center gap-16 md:grid-cols-12 md:gap-14">
+          <div className="md:col-span-7">
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, ease: EASE }}
+              className="mb-7 flex flex-wrap items-center gap-3"
+            >
+              {/* The status label the brief replaces "In build" with. A
+                  bordered pill rather than plain type: it is a statement
+                  about the whole page and has to survive being skimmed. */}
+              <span
+                style={{
+                  ...eyebrow,
+                  color: "var(--gold)",
+                  border: "1px solid var(--gold-muted)",
+                  borderRadius: "2px",
+                  padding: "0.35rem 0.6rem",
+                }}
+              >
+                {CANOPY_STATUS}
+              </span>
+              <span style={{ ...eyebrow, color: "var(--gold-muted)" }}>
+                {CANOPY_WINDOW}
+              </span>
+            </motion.div>
 
-              WHAT IT DOES NOT SAY. The card's copy rule is Canopy facts
-              only — no tier prices, and no Longevity Project. It also
-              says nothing about how the invitation is redeemed, because
-              code-versus-QR is still an open decision; promising a
-              mechanism here would commit the box to one. */}
+            <motion.h1
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1.1, ease: EASE, delay: 0.08 }}
+              style={{
+                fontFamily: "var(--font-display)",
+                fontSize: "clamp(2.5rem, 5.6vw, 4.25rem)",
+                fontWeight: 700,
+                lineHeight: 1.03,
+                letterSpacing: "-0.025em",
+                color: "var(--creme)",
+                maxWidth: "20ch",
+              }}
+            >
+              {CANOPY_HEADLINE}
+            </motion.h1>
+
+            <motion.p
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, ease: EASE, delay: 0.2 }}
+              style={{
+                marginTop: "1.75rem",
+                fontSize: "1.0625rem",
+                lineHeight: 1.75,
+                fontWeight: 300,
+                color: "var(--on-dark)",
+                maxWidth: "44ch",
+              }}
+            >
+              {CANOPY_SUBLINE}
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, ease: EASE, delay: 0.32 }}
+              style={{ marginTop: "2.5rem" }}
+            >
+              <a href="/products#waitlist" className="nm-cta" style={ctaStyle}>
+                Join the early list
+                <span aria-hidden="true">→</span>
+              </a>
+            </motion.div>
+          </div>
+
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.1, ease: EASE }}
-            className="nm-invitation mx-auto w-full max-w-[52rem]"
+            transition={{ duration: 1.1, ease: EASE, delay: 0.15 }}
+            className="md:col-span-5"
           >
-            <div className="nm-invitation-inner px-7 py-14 text-center sm:px-16 sm:py-20">
-              <p
-                style={{
-                  ...eyebrow,
-                  color: "var(--gold-muted)",
-                  marginBottom: "2.5rem",
-                }}
-              >
-                Nature&apos;s Mastermind
-              </p>
-
-              <div className="flex items-center justify-center gap-5">
-                <span className="nm-invitation-rule" aria-hidden />
-                <h1
-                  style={{
-                    fontFamily: "var(--font-display)",
-                    fontSize: "clamp(2.5rem, 7vw, 4.5rem)",
-                    fontWeight: 700,
-                    lineHeight: 1,
-                    letterSpacing: "-0.02em",
-                    color: "var(--creme)",
-                  }}
-                >
-                  Canopy
-                </h1>
-                <span className="nm-invitation-rule" aria-hidden />
-              </div>
-
-              <p
-                className="mx-auto"
-                style={{
-                  marginTop: "2.25rem",
-                  fontFamily: "var(--font-display)",
-                  fontSize: "clamp(1.0625rem, 1.9vw, 1.375rem)",
-                  lineHeight: 1.6,
-                  color: "var(--creme)",
-                  maxWidth: "34ch",
-                }}
-              >
-                You are invited to keep the record of everything you grow.
-              </p>
-
-              <p
-                className="mx-auto"
-                style={{
-                  marginTop: "1.5rem",
-                  fontSize: "0.9375rem",
-                  lineHeight: 1.8,
-                  fontWeight: 300,
-                  color: "var(--on-dark)",
-                  maxWidth: "40ch",
-                }}
-              >
-                Every Viridian box will connect to Canopy. This is what is
-                behind it.
-              </p>
-
-              <p
-                style={{
-                  ...eyebrow,
-                  marginTop: "3rem",
-                  color: "var(--gold-muted)",
-                }}
-              >
-                In build
-              </p>
+            <div className="mx-auto w-full max-w-[20rem]">
+              <CanopyPreview art={CANOPY_HERO_ART} ready={PREVIEW_ART_READY} />
+              <PreviewNote />
             </div>
           </motion.div>
-
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: EASE, delay: 0.45 }}
-            className="mx-auto mt-16 text-center"
-            style={{
-              fontSize: "1.0625rem",
-              lineHeight: 1.75,
-              fontWeight: 300,
-              color: "var(--on-dark)",
-              maxWidth: "52ch",
-            }}
-          >
-            A garden companion for the people growing things — where the bag
-            in your hand traces back to the laboratory panel for its batch.
-          </motion.p>
         </div>
       </section>
 
-      {/* ── Traceability, shown ────────────────────────────────────
-          The app is a light interface. Dropping it onto the dark page as a
-          lifted panel shows the real product and gives the section its
-          contrast, rather than describing the interface in prose. */}
-      <section className="sec px-6 py-56 sm:px-10" data-bg="deep">
-        <div className="mx-auto max-w-[1240px]">
-          <motion.div {...reveal()} className="mb-14 max-w-[46ch]">
-            <p style={{ ...eyebrow, color: "var(--gold-muted)", marginBottom: "1.5rem" }}>
-              Proof, not promises
-            </p>
-            <h2
-              style={{
-                fontFamily: "var(--font-display)",
-                fontSize: "clamp(2rem, 4.6vw, 3.5rem)",
-                fontWeight: 700,
-                lineHeight: 1.08,
-                letterSpacing: "-0.025em",
-                color: "var(--creme)",
-                marginBottom: "1.25rem",
-              }}
-            >
-              Every batch, on the record.
-            </h2>
-            <p
-              style={{
-                fontSize: "15px",
-                lineHeight: 1.75,
-                fontWeight: 300,
-                color: "var(--on-dark-muted)",
-              }}
-            >
-              Scan the batch ID off the bag and the laboratory panel for that
-              batch will open. The same numbers we were given, not a summary
-              of them.
-            </p>
-          </motion.div>
+      {/* ── 2 · How it works ───────────────────────────────────────
+          HELD. Step one is a camera, and the v1 scope table puts the
+          user-facing photo path in v2 while describing the generator as an
+          internal tool in v1. The brief makes this the page's second
+          section; until the founder says whether v1 ships a camera, it
+          renders nothing rather than promising one.
 
-          <motion.div {...reveal(0.1)}>
-            <CanopyScreen>
+          See canopy-decisions.ts · V1_HAS_CAMERA for the two cells this
+          turns on. If the answer is no, this needs rewriting rather than
+          unhiding — picking a plant from a library is a different story. */}
+      {V1_HAS_CAMERA && (
+        <section className="sec px-6 py-56 sm:px-10" data-bg="deep">
+          <div className="mx-auto max-w-[1240px]">
+            <div className="mb-16 max-w-[46ch]">
+              <SectionHeading
+                label="How it works"
+                headline="Three steps, start to planted."
+              />
+            </div>
+
+            <div className="grid grid-cols-1 gap-12 md:grid-cols-3 md:gap-10">
+              {CANOPY_STEPS.map((step, i) => (
+                <motion.div key={step.n} {...reveal(i * 0.08)}>
+                  <CanopyPreview art={step.art} ready={PREVIEW_ART_READY} />
+                  <p
+                    style={{
+                      ...eyebrow,
+                      color: "var(--gold-muted)",
+                      marginTop: "1.5rem",
+                      marginBottom: "0.6rem",
+                    }}
+                  >
+                    {step.n}
+                  </p>
+                  <h3
+                    style={{
+                      fontFamily: "var(--font-display)",
+                      fontSize: "1.25rem",
+                      fontWeight: 700,
+                      letterSpacing: "-0.015em",
+                      color: "var(--creme)",
+                      marginBottom: "0.6rem",
+                    }}
+                  >
+                    {step.name}
+                  </h3>
+                  <p
+                    style={{
+                      fontSize: "14px",
+                      lineHeight: 1.75,
+                      fontWeight: 300,
+                      color: "var(--on-dark-muted)",
+                      maxWidth: "34ch",
+                    }}
+                  >
+                    {step.description}
+                  </p>
+                </motion.div>
+              ))}
+            </div>
+
+            <div className="mt-12">
+              <PreviewNote />
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ── 3 · The hand-drawn garden ──────────────────────────────
+          The brag section, and the brief says give it the most room, so it
+          gets the page's only full-width art pairing and its largest
+          heading. It is also the one claim here no competitor can copy in a
+          sprint, which is the business reason for the same decision. */}
+      <section className="sec px-6 py-56 sm:px-10" data-bg="green">
+        <div className="mx-auto max-w-[1240px]">
+          <div className="mb-16 max-w-[52ch]">
+            <SectionHeading
+              label="Drawn, not photographed"
+              headline={CANOPY_GARDEN_HEADLINE}
+              body={CANOPY_GARDEN_BODY}
+              wide
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-10">
+            {/* Stages first and wider: the three-stage run IS the claim,
+                and the plot grid is where it ends up. */}
+            <motion.div {...reveal(0.1)} className="lg:col-span-7">
+              <CanopyPreview
+                art={CANOPY_STAGES_ART}
+                ready={PREVIEW_ART_READY}
+                ratio="wide"
+              />
               <p
                 style={{
-                  fontSize: "12px",
-                  fontWeight: 600,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.08em",
-                  // Inside the app panel, so the ground here is Canopy's
-                  // near-white surface, not the section's. The brand gold
-                  // is tuned for dark and measures 2.6:1 on it.
-                  color: "var(--gold-on-light)",
-                  marginBottom: "0.35rem",
+                  marginTop: "1rem",
+                  fontSize: "13px",
+                  lineHeight: 1.7,
+                  fontWeight: 300,
+                  color: "var(--on-dark-muted)",
                 }}
               >
-                Traceability
+                Seedling, growing, mature — the same plant, three ways.
               </p>
-              <h3
+            </motion.div>
+
+            <motion.div {...reveal(0.18)} className="lg:col-span-5">
+              <CanopyPreview
+                art={CANOPY_PLOT_ART}
+                ready={PREVIEW_ART_READY}
+                ratio="wide"
+              />
+              <p
                 style={{
-                  fontFamily: "var(--font-display)",
-                  fontSize: "clamp(1.5rem, 3vw, 2.25rem)",
-                  fontWeight: 700,
-                  letterSpacing: "-0.02em",
-                  color: "var(--canopy-ink)",
-                  marginBottom: "1.5rem",
+                  marginTop: "1rem",
+                  fontSize: "13px",
+                  lineHeight: 1.7,
+                  fontWeight: 300,
+                  color: "var(--on-dark-muted)",
                 }}
               >
-                Batch lookup
-              </h3>
+                Your plot, with everything placed where you put it.
+              </p>
+            </motion.div>
+          </div>
 
-              <CanopyCard title={`Batch ${SAMPLE_BATCH.id}`}>
-                <h5
-                  className="mb-3"
+          <div className="mt-10">
+            <PreviewNote />
+          </div>
+        </div>
+      </section>
+
+      {/* ── 4 · Garden book and care reminders ─────────────────────
+          NOTHING ABOUT WORKING OFFLINE. The brief allows that line only if
+          offline ships in v1, and the v1 scope table does not say. Left out
+          rather than hedged.
+
+          The feature list is v1 only. Nutrient guides and Community used to
+          sit in it as present-tense features and are on neither v1 nor v2
+          in the plan; they are held in CANOPY_LATER behind
+          CANOPY_SHOWS_LATER_FEATURES. */}
+      <section className="sec px-6 py-56 sm:px-10" data-bg="deep">
+        <div className="mx-auto grid max-w-[1240px] grid-cols-1 gap-14 md:grid-cols-2">
+          <div>
+            <SectionHeading
+              label="At home"
+              headline="Write the season down while it happens."
+              body="A good season is only worth having if you can repeat it. Canopy keeps the book and nudges you on the watering, so next year starts from a record instead of a memory."
+            />
+          </div>
+
+          <div>
+            <FeatureList features={CANOPY_V1} />
+
+            {CANOPY_SHOWS_LATER_FEATURES && (
+              <motion.div {...reveal(0.2)} style={{ marginTop: "2.5rem" }}>
+                <p
+                  style={{
+                    ...eyebrow,
+                    color: "var(--gold-muted)",
+                    marginBottom: "1rem",
+                  }}
+                >
+                  Coming later
+                </p>
+                <FeatureList features={CANOPY_LATER} />
+              </motion.div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* ── 5 · Coming next ────────────────────────────────────────
+          NO SEASON ON EITHER CARD. The brief permits "summer 2027" only
+          with the founder's approval, and "coming next" costs nothing to
+          hold. Nothing here claims anything about student data or school
+          compliance — counsel has not reviewed teacher mode. */}
+      <section className="sec px-6 py-56 sm:px-10" data-bg="green">
+        <div className="mx-auto max-w-[1240px]">
+          <div className="mb-14 max-w-[46ch]">
+            <SectionHeading
+              label="Coming next"
+              headline="After v1."
+            />
+          </div>
+
+          {/* The grid follows the cards rather than the cards filling the
+              grid. With the dryad held there is exactly one teaser, and a
+              lone card in a two-column grid does not read as one card — it
+              reads as a card that failed to load. */}
+          <div
+            className={
+              teasers.length > 1
+                ? "grid grid-cols-1 gap-8 md:grid-cols-2"
+                : "grid max-w-[34rem] grid-cols-1 gap-8"
+            }
+          >
+            {teasers.map((teaser, i) => (
+              <TeaserCard key={teaser.name} teaser={teaser} delay={0.1 + i * 0.06} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── 6 · Made by Nature's Mastermind ────────────────────────
+          One band tying the app to the material, because the app is the
+          reason to trust the bag and the bag is the reason the app exists.
+          The pallet line points at /bge rather than the client portal: the
+          portal is a sign-in, and the marketing answer to "I buy by the
+          pallet" is the lane, not a login box. */}
+      <section className="sec px-6 py-48 sm:px-10" data-bg="deep">
+        <div className="mx-auto max-w-[1240px]">
+          <div className="max-w-[52ch]">
+            <SectionHeading
+              label="Made by Nature's Mastermind"
+              headline="The app and the material, from the same people."
+              body="Canopy is built by the company that makes the biochar. The Viridian is the box it was designed around; The BGE is the same material by the pallet."
+            />
+          </div>
+
+          <motion.div
+            {...reveal(0.12)}
+            className="mt-10 flex flex-wrap items-center gap-4"
+          >
+            <a href="/products" className="nm-cta" style={ctaStyle}>
+              The Viridian
+              <span aria-hidden="true">→</span>
+            </a>
+            <a href="/bge" className="nm-cta" style={ctaStyle}>
+              The BGE, by the pallet
+              <span aria-hidden="true">→</span>
+            </a>
+          </motion.div>
+
+          {/* The batch lookup's demoted form — the brief's own fallback
+              when it is not on the v1 list. One sentence, no sample panel,
+              no implied capability. Turn CANOPY_SHOWS_BATCH_LOOKUP on and
+              the full lab-panel screen comes back below instead. */}
+          {!CANOPY_SHOWS_BATCH_LOOKUP && (
+            <motion.p
+              {...reveal(0.18)}
+              style={{
+                marginTop: "3rem",
+                paddingTop: "2rem",
+                borderTop: "1px solid var(--hairline)",
+                fontSize: "14px",
+                lineHeight: 1.8,
+                fontWeight: 300,
+                color: "var(--on-dark-muted)",
+                maxWidth: "52ch",
+              }}
+            >
+              Reading the laboratory panel for the batch in your bag is
+              coming later. Today those panels live with the material, not
+              in the garden app.
+            </motion.p>
+          )}
+
+          {CANOPY_SHOWS_BATCH_LOOKUP && (
+            <motion.div {...reveal(0.18)} className="mt-16">
+              <CanopyScreen>
+                <p
                   style={{
                     fontSize: "12px",
                     fontWeight: 600,
                     textTransform: "uppercase",
-                    letterSpacing: "0.05em",
-                    color: "var(--canopy-ink)",
+                    letterSpacing: "0.08em",
+                    // Inside the app panel, so the ground here is Canopy's
+                    // near-white surface, not the section's. The brand gold
+                    // is tuned for dark and measures 2.6:1 on it.
+                    color: "var(--gold-on-light)",
+                    marginBottom: "0.35rem",
                   }}
                 >
-                  Physical &amp; stability
-                </h5>
-                <div className="grid gap-3 grid-cols-2 sm:grid-cols-4">
-                  {SAMPLE_BATCH.physical.map((s) => (
-                    <CanopyStatTile key={s.label} {...s} />
-                  ))}
-                </div>
+                  Traceability
+                </p>
+                <h3
+                  style={{
+                    fontFamily: "var(--font-display)",
+                    fontSize: "clamp(1.5rem, 3vw, 2.25rem)",
+                    fontWeight: 700,
+                    letterSpacing: "-0.02em",
+                    color: "var(--canopy-ink)",
+                    marginBottom: "1.5rem",
+                  }}
+                >
+                  Batch lookup
+                </h3>
 
-              </CanopyCard>
+                <CanopyCard title={`Batch ${SAMPLE_BATCH.id}`}>
+                  <h5
+                    className="mb-3"
+                    style={{
+                      fontSize: "12px",
+                      fontWeight: 600,
+                      textTransform: "uppercase",
+                      letterSpacing: "0.05em",
+                      color: "var(--canopy-ink)",
+                    }}
+                  >
+                    Physical &amp; stability
+                  </h5>
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    {SAMPLE_BATCH.physical.map((s) => (
+                      <CanopyStatTile key={s.label} {...s} />
+                    ))}
+                  </div>
+                </CanopyCard>
 
-              {/* Inside the frame on purpose, so it survives a screenshot. */}
-              <p
-                style={{
-                  marginTop: "1rem",
-                  fontSize: "11.5px",
-                  lineHeight: 1.6,
-                  color: "var(--canopy-muted)",
-                }}
-              >
-                Interface preview. Sample values within the range of
-                producer-supplied laboratory data; not a result for a real batch.
-              </p>
-            </CanopyScreen>
-          </motion.div>
+                {/* Inside the frame on purpose, so it survives a
+                    screenshot. */}
+                <p
+                  style={{
+                    marginTop: "1rem",
+                    fontSize: "11.5px",
+                    lineHeight: 1.6,
+                    color: "var(--canopy-muted)",
+                  }}
+                >
+                  Interface preview. Sample values within the range of
+                  producer-supplied laboratory data; not a result for a real
+                  batch.
+                </p>
+              </CanopyScreen>
+            </motion.div>
+          )}
         </div>
       </section>
 
-      {/* ── What it does ───────────────────────────────────────────
-          ONE COLUMN, where there were two.
+      {/* ── 7 · Early access ───────────────────────────────────────
+          The run ends on black because the footer is black — a different
+          ground here would put a color transition inside 157px of footer
+          and bleed it through the underglow.
 
-          This was "Two sides": the home features beside a trade dashboard —
-          reorders against a locked rate, supersack delivery windows, a
-          cadence and spec-match report. Canopy is consumer-only (founder,
-          2026-12-02), and that trade product is not forthcoming, it is
-          live at clients.naturesmastermind.org. Selling it here as
-          something still in build did two wrong things at once: it
-          undersold what had already shipped, and it promised Canopy would
-          do it.
-
-          The heading takes the left column so the section keeps the page's
-          two-column rhythm without inventing a second audience to fill it. */}
-      <section className="sec px-6 py-56 sm:px-10" data-bg="green">
-        <div className="mx-auto grid max-w-[1240px] grid-cols-1 gap-14 md:grid-cols-2">
-          <div>
-            <motion.p
-              {...reveal()}
-              style={{ ...eyebrow, color: "var(--gold-muted)", marginBottom: "1.5rem" }}
-            >
-              At home
-            </motion.p>
-            <motion.h2
-              {...reveal(0.05)}
-              style={{
-                fontFamily: "var(--font-display)",
-                fontSize: "clamp(1.75rem, 3.4vw, 2.5rem)",
-                fontWeight: 700,
-                lineHeight: 1.12,
-                letterSpacing: "-0.02em",
-                color: "var(--creme)",
-                marginBottom: "1.5rem",
-                maxWidth: "16ch",
-              }}
-            >
-              For the people growing things.
-            </motion.h2>
-            <motion.p
-              {...reveal(0.1)}
-              style={{
-                fontSize: "1rem",
-                lineHeight: 1.75,
-                fontWeight: 300,
-                color: "var(--on-dark)",
-                maxWidth: "38ch",
-              }}
-            >
-              {/* NOT A SUMMARY OF THE LIST BESIDE IT. The first draft of
-                  this line said "a record of what you planted and what
-                  happened next, and a reference you can read without a
-                  horticulture degree" — which is the first two features
-                  repeated almost word for word, two inches away. A lead-in
-                  should say why the thing exists; the list says what is in
-                  it. */}
-              A good season is only worth having if you can repeat it, and
-              that means writing it down while it is happening.
-            </motion.p>
-          </div>
-
-          <div>
-            <FeatureList features={CANOPY_HOME} />
-          </div>
-        </div>
-      </section>
-
-      {/* ── Still being built ──────────────────────────────────────
-          All that survives of the Guarantees section, which named "Cadence"
-          and "Spec Match" — both of them things the trade dashboard
-          reports, and neither of them Canopy's. The honest note at the
-          bottom of it was the part worth keeping, and it already said
-          "consumer-side first": the page had simply outrun it.
-
-          The pallet line points at /bge rather than at the client portal.
-          The portal is a sign-in, and the marketing answer to "I buy by the
-          pallet" is the lane, not a login box. */}
-      <section className="sec px-6 py-40 sm:px-10" data-bg="black">
+          One list, not two. Every Viridian box connects to Canopy, so the
+          waitlist for the box is the list for the app; building a second
+          list for a product still in build would split an audience nobody
+          has yet. */}
+      <section className="sec px-6 py-48 sm:px-10" data-bg="black">
         <div className="mx-auto max-w-[1240px]">
-          <motion.p
-            {...reveal()}
-            style={{
-              fontSize: "1.0625rem",
-              lineHeight: 1.8,
-              fontWeight: 300,
-              color: "var(--on-dark)",
-              maxWidth: "52ch",
-            }}
-          >
-            Canopy is still being built. It arrives alongside the first
-            deliveries, consumer-side first.
-          </motion.p>
+          <div className="max-w-[46ch]">
+            <SectionHeading
+              label="Early access"
+              headline="Be there when it opens."
+            />
+          </div>
 
-          {/* THE PAGE HAD NO ASK. Removing the trade half left this band as
-              two sentences in a lot of dark, and the hero already says every
-              Viridian box will connect to Canopy — so the waitlist for the
-              box IS the waitlist for the app. Sending people to a list that
-              exists beats building a second one for a product still in
-              build. */}
           <motion.div {...reveal(0.1)} style={{ marginTop: "2.5rem" }}>
-            <a
-              href="/products"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "0.6rem",
-                padding: "0.9rem 1.6rem",
-                borderRadius: "9999px",
-                border: "1px solid var(--gold-muted)",
-                color: "var(--gold)",
-                fontSize: "14px",
-                fontWeight: 600,
-                letterSpacing: "0.02em",
-                textDecoration: "none",
-              }}
-            >
+            <a href="/products#waitlist" className="nm-cta" style={ctaStyle}>
               Join the Viridian waitlist
               <span aria-hidden="true">→</span>
             </a>
@@ -430,29 +719,42 @@ export function CanopyPage() {
             </p>
           </motion.div>
 
-          <motion.p
-            {...reveal(0.15)}
-            style={{
-              marginTop: "3rem",
-              paddingTop: "2rem",
-              borderTop: "1px solid var(--hairline)",
-              fontSize: "14px",
-              lineHeight: 1.8,
-              fontWeight: 300,
-              color: "var(--on-dark-muted)",
-              maxWidth: "52ch",
-            }}
-          >
-            Buying by the pallet rather than the bag? That is{" "}
-            <a
-              href="/bge"
-              style={{ color: "var(--gold-muted)", textUnderlineOffset: "4px" }}
-              className="underline"
+          {/* HELD. "Request a briefing" makes no claim about student data
+              or school compliance, so it clears the counsel rule — but it
+              opens a conversation someone has to be ready to have, so it
+              waits on the founder. canopy-decisions.ts ·
+              CANOPY_SHOWS_SCHOOLS_LINE. */}
+          {CANOPY_SHOWS_SCHOOLS_LINE && (
+            <motion.p
+              {...reveal(0.16)}
+              style={{
+                marginTop: "3rem",
+                paddingTop: "2rem",
+                borderTop: "1px solid var(--hairline)",
+                fontSize: "14px",
+                lineHeight: 1.8,
+                fontWeight: 300,
+                color: "var(--on-dark-muted)",
+                maxWidth: "52ch",
+              }}
             >
-              The BGE
-            </a>
-            , the wholesale lane.
-          </motion.p>
+              Schools and districts:{" "}
+              {/* A mailto, not an on-page anchor. The landing page has no
+                  contact section to point at, and the inquiry form on /bge
+                  asks a wholesale buyer wholesale questions — a
+                  superintendent filling it in would be answering about
+                  pallet volumes. A real address beats a dead anchor; a
+                  schools form is its own piece of work. */}
+              <a
+                href={`mailto:${CONTACT.email}?subject=Canopy%20for%20classrooms`}
+                className="underline"
+                style={{ color: "var(--gold-muted)", textUnderlineOffset: "4px" }}
+              >
+                request a briefing
+              </a>{" "}
+              on Canopy for classrooms.
+            </motion.p>
+          )}
         </div>
       </section>
     </>

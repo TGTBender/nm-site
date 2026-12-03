@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import Image from "next/image";
 
 /**
  * Faithful recreations of Canopy's own interface pieces, for showing the app
@@ -200,6 +201,124 @@ export function CanopyScreen({ children }: { children: ReactNode }) {
       }}
     >
       {children}
+    </div>
+  );
+}
+
+/**
+ * A place on the page where preview art goes, whether or not the art
+ * exists yet.
+ *
+ * WHY THIS IS NOT JUST AN <Image>. The six visuals the brief asks for come
+ * from a reference set that had not been drawn when this page was built,
+ * and a page that cannot be laid out until its pictures arrive cannot be
+ * reviewed either. So while PREVIEW_ART_READY is false this prints the
+ * brief for the missing picture, at the size and shape that picture will
+ * occupy. The layout is reviewable today; dropping the files in and
+ * flipping one flag is the whole of the swap.
+ *
+ * It renders a frame, not a drawn phone chassis. A fake bezel ages badly
+ * and competes with the art inside it; the lift and the radius are enough
+ * to read as a screen — the same argument CanopyScreen makes.
+ */
+export function CanopyPreview({
+  art,
+  ready,
+  ratio = "phone",
+  className = "",
+}: {
+  art: { src: string; mobile?: string; alt: string; slot: string };
+  /** content/canopy-decisions.ts · PREVIEW_ART_READY. Passed in rather than
+   *  imported so this stays a dumb frame and the page keeps one source of
+   *  truth for what is held. */
+  ready: boolean;
+  /** `phone` for a single screen, `wide` for a strip or a row of stages. */
+  ratio?: "phone" | "wide";
+  className?: string;
+}) {
+  const aspect = ratio === "phone" ? "9 / 19.5" : "16 / 10";
+
+  if (!ready) {
+    return (
+      <div
+        className={`flex items-center justify-center rounded-xl px-5 py-6 text-center ${className}`}
+        style={{
+          aspectRatio: aspect,
+          /* Dashed, and in the muted gold rather than the brand gold: this
+             is scaffolding, and it should never be mistaken at a glance for
+             a designed element. */
+          border: "1px dashed var(--gold-muted)",
+          backgroundColor: "rgba(255,255,255,0.02)",
+        }}
+      >
+        <div>
+          <p
+            style={{
+              fontSize: "var(--text-micro)",
+              letterSpacing: "0.2em",
+              textTransform: "uppercase",
+              fontWeight: 600,
+              color: "var(--gold-muted)",
+              marginBottom: "0.75rem",
+            }}
+          >
+            Art to come
+          </p>
+          <p
+            style={{
+              fontSize: "13px",
+              lineHeight: 1.7,
+              fontWeight: 300,
+              color: "var(--on-dark-muted)",
+              maxWidth: "32ch",
+            }}
+          >
+            {art.slot}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={`relative overflow-hidden rounded-xl ${className}`}
+      style={{
+        aspectRatio: aspect,
+        border: "1px solid var(--canopy-border)",
+        boxShadow:
+          "0 30px 60px -20px rgba(0,0,0,0.65), 0 0 0 1px rgba(255,255,255,0.04)",
+      }}
+    >
+      {/* Art-directed the way the Viridian scenes are: a portrait crop takes
+          over below md when one is supplied. Neither variant carries
+          `priority` — with it, the hidden one is fetched too. */}
+      {art.mobile ? (
+        <>
+          <Image
+            src={art.src}
+            alt={art.alt}
+            fill
+            sizes="(max-width: 768px) 0px, 50vw"
+            className="hidden object-cover md:block"
+          />
+          <Image
+            src={art.mobile}
+            alt={art.alt}
+            fill
+            sizes="(max-width: 768px) 100vw, 0px"
+            className="object-cover md:hidden"
+          />
+        </>
+      ) : (
+        <Image
+          src={art.src}
+          alt={art.alt}
+          fill
+          sizes="(max-width: 768px) 100vw, 50vw"
+          className="object-cover"
+        />
+      )}
     </div>
   );
 }
