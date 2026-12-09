@@ -1,19 +1,17 @@
 /**
  * Canopy — page content.
  *
- * WHAT THIS PAGE IS NOW. A preview of v1, per the brief of 2026-12-03. It
- * was a status page — "in build, launches with first deliveries" — and it
- * promised three things v1 does not carry: a batch lookup, nutrient guides
- * and a community. Those are gated in content/canopy-decisions.ts rather
- * than quietly reworded, because dropping a published promise is the
- * founder's call, not a copy edit.
+ * WHAT THIS PAGE IS NOW. A scrolling preview of the app, per the founder's
+ * rebuild brief of 2026-12-04: a tall dryad video at the top, then one
+ * feature per row down the page, then a closing band. It replaces the
+ * section-stack preview of 2026-12-03, which replaced a status page.
  *
  * CONSUMER ONLY, as of 2026-12-02. The trade dashboard this page used to
  * sell is live at clients.naturesmastermind.org. Canopy is the garden
  * companion.
  *
- * CLAIMS DISCIPLINE (brief, 2026-12-03 — these are its rules verbatim in
- * substance, kept here because this is the file where a claim gets written):
+ * CLAIMS DISCIPLINE (brief, 2026-12-03 — carried forward verbatim in
+ * substance, because this is the file where a claim gets written):
  *  - No health, medicinal or edible claims for plants, anywhere.
  *  - No promise of identification accuracy. The user confirms the name, so
  *    the copy says that rather than implying the app knows.
@@ -40,10 +38,39 @@ export type Feature = { name: string; description: string };
  */
 export type PreviewArt = {
   src: string;
+  /**
+   * Renders a built screen instead of loading `src`.
+   *
+   * The app screens are chrome, and chrome is the one thing diffusion is
+   * reliably bad at: radii disagree, nothing aligns, and legible text is
+   * off the table. Built, they get exact geometry, one shared radius and
+   * real type in Fraunces and Nunito. The garden inside stays generated
+   * art. See CanopyCameraScreen.
+   */
+  screen?: "camera";
   /** Portrait crop, the way the Viridian page art-directs its scenes. */
   mobile?: string;
   alt: string;
   slot: string;
+  /**
+   * Overrides PREVIEW_ART_READY for this one image.
+   *
+   * The art does not all arrive at once. Set this where a file genuinely
+   * exists in `public/` and that frame will show it while every other frame
+   * keeps printing its slot — without this, one finished piece would have to
+   * wait for the whole set, or flipping the global flag would point the
+   * other frames at files that are not there.
+   */
+  ready?: boolean;
+  /**
+   * Drops the frame: no border, no shadow.
+   *
+   * The default frame is built for app screenshots, where a hard edge and a
+   * drop shadow read as a device. An illustration whose edges fall off into
+   * alpha needs the opposite — inside that frame it would sit in a crisp
+   * rectangle, fading, which reads as a loading error rather than a tease.
+   */
+  unframed?: boolean;
 };
 
 /* ── Status ──────────────────────────────────────────────────────
@@ -59,96 +86,323 @@ export const CANOPY_WINDOW = "v1 arriving early 2027";
 export const CANOPY_PREVIEW_NOTE =
   "These screens show the app in development. What ships may differ.";
 
-/* ── The hero ────────────────────────────────────────────────── */
+/* ── The hero ────────────────────────────────────────────────────
+ * A tall video of the dryad, centred, feathered into the page.
+ *
+ * THE CLIP IS THE FOUNDER'S OWN RENDER, supplied 2026-12-04, with its
+ * own light background intact and a picture frame built around it. Two
+ * passes at lifting her off that background failed for a reason that is
+ * worth recording: her glow, the butterflies and the lit blooms are soft
+ * warm light values, and so is the ground behind them, so no key wide
+ * enough to remove the ground leaves the effects standing.
+ *
+ * It arrived as 19.3 MB of HEVC; it ships as 1.2 MB of H.264. The
+ * transcode is not optional — Chrome and Firefox do not play HEVC.
+ *
+ * The poster is frame 0 of that same clip, so the two are identical at
+ * t=0 and the swap is invisible. It is also the entire hero for anyone
+ * who asked for reduced motion, so it has to stand alone — it does.
+ *
+ * THE -01 SUFFIX IS LOAD-BEARING. Both files are served from public/ with
+ * long cache lifetimes, and this page has already been bitten once by
+ * overwriting an asset in place and getting the old bytes back for hours
+ * (the dryad silhouette, earlier the same day; here the browser kept
+ * serving a superseded 1,192,281-byte cut after the file on disk had
+ * changed). When the art changes, bump the number — never overwrite. */
+export const CANOPY_HERO_VIDEO = {
+  /** The clip as rendered, background and all, inside the frame.
+   *
+   *  1.2 MB, H.264, 1280x720, 10s. It autoplays, so every visitor pays
+   *  its weight; the 4 MB ceiling stands. Do NOT ship HEVC: the source
+   *  was HEVC and Chrome and Firefox will not play it. */
+  src: "/canopy/dryad-loop-01.mp4",
+  /* FRAME 0 OF THE CLIP ITSELF, not the separate still. The brief asks
+     for the first frame as the poster and it is also the only way the
+     swap is invisible: poster and video are the same pixels at t=0, so
+     nothing shifts when the video fades in. Keyed and composited on the
+     same #0B0D0C ground. 122 KB. */
+  poster: "/canopy/dryad-poster-01.jpg",
+  /** Decorative in the strict sense: the headline below carries the
+   *  meaning, and a screen reader announcing a looping silhouette on every
+   *  pass would be noise. The poster's own alt covers the still. */
+  alt: "The Canopy dryad, a garden guide character, shown in silhouette with a crown of ginkgo leaves and fern fronds and a long skirt of woven roots. Her face is not shown.",
+} as const;
 
-export const CANOPY_HERO_ART: PreviewArt = {
-  src: "/canopy/plot.jpg",
-  mobile: "/canopy/plot-mobile.jpg",
-  alt: "A Canopy garden plot on a phone screen, filled with hand-drawn plants at different stages of growth.",
-  slot: "Hero plot — one phone screen, a full garden plot of 6 to 9 hand-drawn plants at mixed growth stages. Desktop and portrait crops.",
-};
-
-/** No camera in it. The hero cannot promise a photo flow while
- *  V1_HAS_CAMERA is unanswered, so it leads on what the plan is
- *  unambiguous about: you know what you have, and you grow it. */
 export const CANOPY_HEADLINE = "Know every plant you own. Watch it grow.";
 
 export const CANOPY_SUBLINE =
   "A garden companion that keeps the record of what you planted, tells you what each plant wants, and draws your whole garden by hand.";
 
-/* ── How it works ────────────────────────────────────────────────
- * HELD. Renders only when V1_HAS_CAMERA is true. Step one is a camera, and
- * the v1 scope table puts the user-facing photo path in v2 — see the long
- * note on that flag.
+/** The hero's one button. Points at the list that already exists rather
+ *  than opening a second one — see CANOPY_CLOSING. */
+export const CANOPY_CTA = { label: "Get notified", href: "/products#waitlist" };
+
+/* ── The rows ────────────────────────────────────────────────────
+ * One feature per row, in the founder's order, alternating sides down the
+ * page. `side` is the side the ART sits on at md and up; below that every
+ * row stacks image-then-text regardless.
  *
- * Written out rather than left empty so the answer costs a flag and not a
- * writing session. Step two carries the brief's rule: the user confirms the
- * name, and the copy never claims the app got it right. */
+ * `frame` picks the shape:
+ *   phone  — an app screen in a phone frame, 9:16
+ *   strip  — a wide band of art, 21:9, unframed
+ *   figure — a cut-out illustration, 4:5, unframed and feathered
+ *
+ * NOT EVERY ROW IS A PHONE, and the brief's "the still in a phone frame"
+ * is followed for the four rows that are actually app screens. The growth
+ * stages are a 21:9 row of three sprites — in a 9:16 phone frame
+ * `object-cover` would throw away two thirds of its width and take the
+ * outer two plants with it. The dryad is a figure cut against alpha; a
+ * phone frame would put a crisp bordered rectangle around something whose
+ * whole point is that it has no edge. Both are deviations from the brief,
+ * both are deliberate, and both are reversible by changing one word here.
+ */
+export type Row = {
+  key: string;
+  heading: string;
+  body: string;
+  side: "left" | "right";
+  frame: "phone" | "strip" | "figure";
+  art: PreviewArt;
+  /** Renders a small "Coming next" chip above the heading. */
+  comingNext?: boolean;
+};
 
-export type Step = { n: string; name: string; description: string; art: PreviewArt };
-
-export const CANOPY_STEPS: Step[] = [
+export const CANOPY_ROWS: Row[] = [
   {
-    n: "01",
-    name: "Snap a plant",
-    description:
-      "Point your camera at something growing. One photo is enough.",
+    key: "snap",
+    heading: "Snap a plant",
+    body: "Point your camera at something growing. One photo is enough to start its record.",
+    side: "left",
+    frame: "phone",
     art: {
-      src: "/canopy/step-camera.jpg",
-      alt: "The Canopy camera screen, framed on a leafy plant in a pot.",
-      slot: "Step 1 — the camera screen.",
+      /* Delivered 2026-12-05 at 1125x2000, which is exactly 9:16, so it
+         fills the frame with no crop. The blank pills are deliberate:
+         real type goes over them rather than into the image, and on
+         this dark smoked glass that type is cream, not forest.
+         Second pass. The first was a bright, light-glass room with a
+         palm, made before UI Kit v0.3 introduced the dark-first rule.
+         This one follows the kit: dark smoked glass, basil, golden
+         hour. Basil matters — the kit names one plant on purpose so
+         leaf shape and colour hold across every screen. */
+      src: "/canopy/step-camera.webp",
+      alt: "The Canopy camera screen: a basil plant on a sunlit windowsill, framed by gold scanning brackets, with the identification result on a glass panel below.",
+      slot: "Step 1 — the camera screen, framed on a potted plant. 9:16.",
+      ready: true,
     },
   },
   {
-    n: "02",
-    name: "Confirm what it is",
-    description:
-      "Canopy offers a name and you confirm it or correct it. You have the final say on what goes in your garden.",
+    key: "confirm",
+    heading: "Confirm the name",
+    /* The brief's rule, load-bearing: the app offers, the user decides.
+       Nothing here says Canopy got it right. */
+    body: "Canopy offers a name and you accept it or correct it. You have the final say on what goes in your garden.",
+    side: "right",
+    frame: "phone",
     art: {
-      src: "/canopy/step-confirm.jpg",
-      alt: "The Canopy name-confirmation screen, offering a plant name with options to accept or change it.",
-      slot: "Step 2 — the name-confirm screen.",
+      /* Delivered 2026-12-08, generated against step-camera.webp as a
+         reference rather than from prose alone — which is what carries
+         the same basil, the same gold-leaf terracotta pot, the same
+         windowsill and brass mister across from step one. The three
+         steps are read in sequence as the visitor scrolls, so any drift
+         between them is visible in a way it would not be on separate
+         pages.
+
+         TWO BUTTONS OF EQUAL SIZE, deliberately. The brief's rule is
+         that the app offers and the user decides, and a wide "accept"
+         beside a small "correct" would say the opposite of the body
+         copy sitting next to it. */
+      src: "/canopy/step-confirm.webp",
+      alt: "The Canopy name-confirmation screen: a basil plant on a sunlit windowsill behind a glass panel, with an accept button and a correct button below it.",
+      slot: "Step 2 — the name-confirm screen, with accept and correct. 9:16.",
+      ready: true,
     },
   },
   {
-    n: "03",
-    name: "Get its care profile",
-    description:
-      "Watering, light, soil and companion plants, in one card. Then it goes into your plot.",
+    key: "care",
+    heading: "Get its care profile",
+    /* Watering, light, soil, companions — all cultivation. No edible, no
+       medicinal, no health. That line is not negotiable on this page. */
+    body: "Watering, light, soil and companion plants, in one card you can read at a glance. Then it goes into your plot.",
+    side: "left",
+    frame: "phone",
     art: {
-      src: "/canopy/step-profile.jpg",
-      alt: "A Canopy care profile card showing watering, light, soil and companion planting for a single plant.",
-      slot: "Step 3 — a care profile card, readable at a glance.",
+      /* Delivered 2026-12-08, second pass, against step-camera.webp as a
+         reference like step two.
+
+         THE FOUR BARS ARE FLAT AND IDENTICAL, AND THAT IS THE WHOLE
+         POINT OF THE SECOND PASS. The first came back with them drawn as
+         progress meters — each filled to a different length inside an
+         outlined track — which reads as watering 70%, light 85%, soil
+         60%. Canopy has no such scoring, and this is the one row on the
+         page claiming to be v1 rather than sitting behind a "coming
+         next" chip, so a meter here would be advertising a feature that
+         does not exist. The body copy beside it says these are facts you
+         read at a glance, not gauges you fill. Any future regeneration
+         of this slot has to keep "no progress bars, no meters, no
+         gauges" in the negatives.
+
+         NO SEED BADGE EITHER, deliberately, though the original prompt
+         doc asks for one. Seeds are still an open v1 decision — it is
+         the reason the watering row below ships behind a chip and
+         describes the check-in rather than the currency.
+
+         FOUR ROWS IS A TEASER, NOT THE PROFILE. The founder's note
+         (2026-12-08): each plant profile in the app will carry a
+         significant amount of information for the user, and this
+         simplified version is fine for the website. So nobody should
+         "correct" this card later by packing the real profile into it —
+         the four rows are the four the body copy names, and the point of
+         a preview is to show the shape of the thing rather than its
+         contents. */
+      src: "/canopy/step-profile.webp",
+      alt: "A Canopy care profile card: a basil plant above four rows marked with a water drop, a sun, a mound of soil and two leaves, for watering, light, soil and companion planting.",
+      slot: "Step 3 — a care profile card: water, light, soil, companions. 9:16.",
+      ready: true,
+    },
+  },
+  {
+    key: "stages",
+    heading: "Your garden, drawn by hand",
+    body: "Every plant in Canopy is drawn in one artist's style, and every plant grows. Log its care and it moves through three stages, so a plot you have tended looks different from one you have not.",
+    side: "right",
+    frame: "strip",
+    art: {
+      /* Delivered 2026-12-08.
+       *
+       * PAINTED, NOT PHOTOGRAPHED, AND THAT IS NOT AN INCONSISTENCY.
+       * The three app screens above are photoreal; this one is
+       * hand-painted, and the heading is the reason. A plant identifier
+       * shows you a PHOTOGRAPH of the real plant in front of you — that
+       * is what the camera and the care card are. The plot renders those
+       * same plants as drawn sprites. So "Your garden, drawn by hand"
+       * describes a different surface of the app, not a different
+       * decision about style, and the two registers on this page are the
+       * product rather than a missed asset. Anyone regenerating this slot
+       * must keep it painted; a photoreal strip here would contradict the
+       * sentence printed beside it.
+       *
+       * BASIL, NOT THE TOMATO the original prompt names. The kit fixes
+       * one plant on purpose so leaf shape and colour hold across every
+       * slot, and the 25-plant starter list is still a Phase 0 decision —
+       * drawing a tomato would be guessing at it.
+       *
+       * The spacing is not even in the file: the seedling sits further
+       * left than the two pots, with a gap beside it. Checked in the
+       * frame and it does not show — the shared ground line carries the
+       * three together and the band is wide enough that the gap reads as
+       * the time between stages. Noted rather than re-run, because this
+       * is a teaser rather than the finished strip (founder,
+       * 2026-12-08).
+       *
+       * Framed, unlike the dryad: this is a rectangular composition with
+       * its own edges, and the bordered lift is what stops a 21:9 image
+       * from looking like it bled off the page. */
+      src: "/canopy/stages.webp",
+      alt: "One hand-drawn basil plant shown three times, as a seedling in bare soil, part-grown in a terracotta pot, and mature and bushy in the same pot.",
+      slot: "Growth stages — one plant as seedling, growing and mature, side by side. 21:9.",
+      ready: true,
+    },
+  },
+  {
+    key: "watering",
+    heading: "Water it, and say so",
+    /* SEEDS ARE NOT NAMED IN THE BODY COPY, and that is the point. The
+       Plan Summary lists "are Seeds in v1?" as an open decision and says
+       the preview art showing Seeds must either be added to v1 or labelled
+       "coming next". So the row ships behind the chip and the copy
+       describes the check-in, which is v1, rather than the currency, which
+       is undecided. canopy-decisions.ts · CANOPY_SEEDS_IN_V1 swaps in the
+       line below when that question is answered. */
+    body: "Check in when you water, and the plot remembers. Tending a real plant is what moves it along.",
+    side: "left",
+    frame: "phone",
+    comingNext: true,
+    art: {
+      /* Delivered 2026-12-08, against step-camera.webp like the other
+         app screens.
+       *
+       * NO SEEDS IN THE PICTURE, matching the body copy above. The
+       * original prompt for this slot pairs watering WITH the currency
+       * and carries the dryad as a third reference; both are out. Seeds
+       * are undecided, so "no coins, no currency symbols" is in the
+       * negatives, and the dryad is shown on this page only as the
+       * silhouette in the row below — once, deliberately, and not
+       * regenerated.
+       *
+       * The brass disc is a BUTTON, not a token: it carries a water-drop
+       * icon and matches the brass shutter on the camera screen, which is
+       * what keeps a round gold object from reading as money. If this is
+       * ever regenerated, that icon is what does the work. */
+      src: "/canopy/watering.webp",
+      alt: "The Canopy watering check-in screen: a basil plant on a sunlit windowsill above a round brass button marked with a water drop, and a row of dots recording past waterings.",
+      slot: "Watering check-in — one plant, the water action, the record of it. 9:16.",
+      ready: true,
+    },
+  },
+  {
+    key: "dryad",
+    heading: "Meet the dryad",
+    body: "A garden guide, grown from the ground up. She points out what needs water and teaches you about the plants you are growing.",
+    side: "right",
+    frame: "figure",
+    comingNext: true,
+    /* Phase 1 of the character: grounded, no legs, her waist flowing into a
+       long skirt of woven roots. docs/canopy-art-plan.md holds the two
+       phases and the floor-length rule that lets cosmetics survive the
+       growth.
+
+       A SILHOUETTE, NOT A CROPPED REVEAL. An earlier pass cropped her face
+       out of frame instead, because a flat fill of the reference art reads
+       as a dome — her crown runs into her hair and then into her shoulders
+       with no break anywhere. Two changes fixed it: holding her arms away
+       from her body, which puts background between arm and ribs, and pulling
+       her roots into a skirt, which moved her widest point off her hem and
+       back onto her shoulders. That is the gate for any future dryad image —
+       widest at the shoulders, arms or crown, never at the hem.
+
+       PNG, not JPG — she is cut out, so the page's own ground shows through
+       and she sits on the band rather than inside a rectangle.
+
+       SHE NOW SITS ON CREAM, NOT BLACK. The founder chose black for the old
+       teaser card, measured: her fill #1e4c21 is DARKER than the green band
+       and dissolved into it, and lighter than #0B0D0C so she read as a solid
+       figure there. On the cream ground this page now runs she is darker
+       than the ground again, which is the classic silhouette reading — but
+       her gold rim tracery, which was what carried her on black, has far
+       less to push against. Worth the founder's eye before this ships. */
+    art: {
+      src: "/canopy/dryad-skirt.png",
+      alt: "A silhouette of the dryad, a garden guide character: a figure with a crown of ginkgo leaves and fern fronds, arms open, her waist flowing into a long skirt of woven roots. Her face is not shown.",
+      slot: "Dryad teaser — a silhouette, grounded, arms open. Not the full character.",
+      ready: true,
+      unframed: true,
     },
   },
 ];
 
-/* ── The hand-drawn garden ───────────────────────────────────────
- * The brag section, and the one the brief says to give the most room. It is
- * also the only claim on this page no competitor can copy quickly, so it
- * gets the page's biggest art and its plainest sentence. */
+/** Swapped into the watering row's body when Seeds are settled for v1. */
+export const CANOPY_SEEDS_BODY =
+  "Check in when you water, and the plot remembers. Caring for a real plant is what earns Seeds.";
 
-export const CANOPY_GARDEN_HEADLINE = "Your garden, drawn by hand.";
+/* ── The closing band ────────────────────────────────────────────
+ * ONE LIST, NOT TWO. Every Viridian box connects to Canopy, so the
+ * waitlist for the box is the list for the app, and that form already
+ * carries a Canopy opt-in with its own consent record (nm-api migration
+ * 048). A second signup here would split an audience nobody has yet and
+ * create a second place consent has to be honoured. The brief allows
+ * either a form or a button; this is why it is the button. */
 
-export const CANOPY_GARDEN_BODY =
-  "Every plant in Canopy is drawn in one artist's style, and every plant grows. Log its care and it moves through three stages — seedling, growing, mature — so a plot you have tended looks different from one you have not.";
-
-export const CANOPY_STAGES_ART: PreviewArt = {
-  src: "/canopy/stages.jpg",
-  alt: "One hand-drawn plant shown three times, as a seedling, part-grown, and mature.",
-  slot: "Growth stages — one plant as seedling, growing and mature, side by side.",
+export const CANOPY_CLOSING = {
+  line: "Canopy opens in early 2027. Put your name down and we will write when it does.",
+  cta: { label: "Get notified", href: "/products#waitlist" },
+  note: "Every Viridian box connects to Canopy, so the list for one is the list for the other.",
 };
 
-export const CANOPY_PLOT_ART: PreviewArt = {
-  src: "/canopy/plot-grid.jpg",
-  alt: "A Canopy plot grid with hand-drawn plants placed across it.",
-  slot: "Plot grid — the garden laid out, showing how plants are placed.",
-};
-
-/* ── What it does ────────────────────────────────────────────────
- * v1 only. "Plant profile" is the brief's rename of "Plant encyclopedia" —
- * and it is a better word for it: what ships is a per-plant card, not a
- * reference work. */
+/* ── Kept, not rendered ──────────────────────────────────────────
+ * The 2026-12-03 page's feature lists. The rebuild shows features as rows
+ * instead, so nothing below is on the page today. Kept rather than
+ * deleted, on this file's standing rule: a dropped feature is easier to
+ * restore than to remember. */
 
 export const CANOPY_V1: Feature[] = [
   {
@@ -171,8 +425,7 @@ export const CANOPY_V1: Feature[] = [
 /**
  * HELD. Both were on the live page as present-tense features. Neither is on
  * v1 or v2 in the plan, so CANOPY_SHOWS_LATER_FEATURES defaults to off and
- * they appear nowhere. Kept in the file rather than deleted: a dropped
- * feature is easier to restore than to remember.
+ * they appear nowhere.
  */
 export const CANOPY_LATER: Feature[] = [
   {
@@ -186,25 +439,10 @@ export const CANOPY_LATER: Feature[] = [
   },
 ];
 
-/* ── Coming next ─────────────────────────────────────────────────
- * No "summer 2027" on either card. The brief allows it only with the
- * founder's say-so, and "coming next" costs nothing to keep. */
-
 export type Teaser = {
   name: string;
   description: string;
   art?: PreviewArt;
-};
-
-export const CANOPY_DRYAD: Teaser = {
-  name: "The dryad",
-  description:
-    "A garden guide, grown from the ground up. Coming next.",
-  art: {
-    src: "/canopy/dryad.jpg",
-    alt: "A partial reveal of the dryad, a garden guide character, seen from the waist up in silhouette.",
-    slot: "Dryad teaser — a silhouette or cropped reveal, waist up, grown from the ground. Not the full character.",
-  },
 };
 
 export const CANOPY_CLASSROOMS: Teaser = {

@@ -802,3 +802,198 @@ body {
     --text-micro: 11.5px;
   }
 }
+
+
+/* ══ Canopy ══════════════════════════════════════════════════════
+   The one page on this site that shows a consumer app rather than the
+   business, rebuilt 2026-12-04 as a scrolling preview. It runs on the
+   APP's palette, not the site's, because the page is a window onto
+   Canopy and the two palettes genuinely differ: the site's --forest is
+   #2d4a2d and Canopy's deep forest green is #1F3D2B.
+
+   Scoped to [data-canopy] so nothing here can reach another route. */
+[data-canopy] {
+  /* THE PAGE IS CREAM; THE HERO ALONE IS DARK. Founder, 2026-12-04:
+     "the whole page doesn't need to be the dark background, just the
+     section she's in." The dryad needs a dark ground — her crown and
+     blooms are warm light values that disappear against cream — but the
+     app screens below her do not, and the rebuild brief asked for
+     parchment. So the ramp below is the cream one and the hero overrides
+     it. */
+  --cv-forest: #1f3d2b;
+  --cv-soil: #4a3426;
+  --cv-moss: #3e4f2a;
+  --cv-terracotta: #c2643c;
+  --cv-harvest: #d9a441;
+  --cv-magenta: #c2387a;
+  --cv-teal: #1e8c93;
+  --cv-sunflower: #f2c230;
+
+  /* Measured on the cream ground #EFE6D2 the world paints:
+     forest 9.6:1, soil 8.9:1, moss 7.3:1. All clear AA comfortably.
+     Harvest gold is 2.0:1 on cream and is therefore NEVER type — it is
+     a button FILL, carrying forest text at 5.3:1. */
+  /* The ramp on cream, which is most of the page. Measured on #EFE6D2:
+     forest 9.6:1, body 8.9:1, muted 7.3:1. Harvest gold is NEVER type on
+     either ground — it is 2.0:1 on cream — it is a button FILL carrying
+     forest text at 5.3:1, which holds on any ground. */
+  --cv-ink: var(--cv-forest);
+  --cv-body: rgba(31, 61, 43, 0.86);
+  --cv-muted: rgba(74, 52, 38, 0.78);
+  --cv-rule: rgba(31, 61, 43, 0.4);
+}
+
+/* The hero, and only the hero. Measured on #0B0D0C: strong 16.6:1,
+   body 12.9:1, muted 8.9:1. */
+[data-canopy][data-bg="black"] {
+  --cv-ink: var(--on-dark-strong);
+  --cv-body: var(--on-dark);
+  --cv-muted: var(--on-dark-muted);
+  --cv-rule: rgba(245, 239, 230, 0.4);
+}
+
+/* The page is on the site's dark ground, so nothing here paints a
+   background of its own — the world engine owns it, as on every other
+   route. The rebuild brief originally specified a parchment cream page;
+   that was reversed by the founder on seeing the dryad clip on it. */
+
+/* Art feathers into the page rather than ending at an edge.
+
+   AN ALPHA MASK, NOT A COLOURED GRADIENT OVERLAY. An overlay has to know
+   the colour behind it; this does not, so it survives the world's
+   gradients, the gold horizon glow at each section boundary, and anyone
+   later changing the ground. Four linear gradients intersected give an
+   even feather on all four sides.
+
+   On the hero it is now belt-and-braces: the clip is keyed to black and
+   screened, so its edges are already invisible. It stays because it
+   costs nothing and it still does real work on the dryad row, where the
+   art is a cut-out PNG with hard alpha at the frame edge.
+
+   The ramp is 100px, inside the brief's 80–120. It is expressed in px
+   rather than % on purpose: a percentage feather grows with the
+   viewport and a hero this tall would feather a phone's whole width. */
+.cv-feather {
+  --cv-fade: 100px;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0, #000 var(--cv-fade), #000 calc(100% - var(--cv-fade)), transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 var(--cv-fade), #000 calc(100% - var(--cv-fade)), transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0, #000 var(--cv-fade), #000 calc(100% - var(--cv-fade)), transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 var(--cv-fade), #000 calc(100% - var(--cv-fade)), transparent 100%);
+  mask-composite: intersect;
+}
+@media (max-width: 640px) {
+  /* 100px a side on a 375px phone would eat 53% of the frame. */
+  .cv-feather { --cv-fade: 48px; }
+}
+
+/* The scroll cue. A slow fall, held still for anyone who asked for that. */
+@keyframes cvDrift {
+  0%, 100% { transform: translateY(0); opacity: 0.55; }
+  50%      { transform: translateY(7px); opacity: 1; }
+}
+.cv-cue { animation: cvDrift 2.6s var(--ease-out-quart) infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .cv-cue { animation: none; opacity: 0.8; }
+}
+
+
+/* ── The dryad's oval frame ─────────────────────────────────────
+   Founder, 2026-12-04, three times over: "too one dimensional"; then
+   "maybe oval the frame"; then "rotate the oval to be vertical instead
+   of horizontal and it still clashes with the website design."
+
+   THE CLASH, named, because it is the whole lesson. Every other page of
+   this site is DRAWN WITH LINE: flat colour, no gloss, no bevels, no
+   material, and a field of 1.2px #c9a227 contour hairlines at 0.34
+   opacity. The two frames before this one were RENDERED WITH LIGHT — a
+   carved moulding with specular crests, a scotia, a bead course and a
+   cast shadow. Each was a better frame than the last and both were
+   foreign objects, because the problem was never the quality of the
+   gilding. It was that nothing else on the site is gilded.
+
+   So the frame is now the site's own vocabulary: concentric elliptical
+   hairlines, same gold, same weight, spaced like contour intervals so
+   the oval reads as the innermost contour of the same terrain the world
+   engine is already drawing. No fill, no gradient, no shadow, no
+   ornament. The restraint is the design, not a shortage of effort.
+
+   The rings live inline in CanopyUI.tsx rather than in an asset, so
+   they can take currentColor and use vector-effect="non-scaling-stroke"
+   — which keeps every hairline at 1.2px however the oval is sized. That
+   is the one thing a background-image SVG could not promise.
+
+   PORTRAIT, AND WHAT IT COSTS. The aperture is 4:5. Pinning the bottom
+   tangent to the soil line and the top to her crown fixes b = 345, and
+   4:5 then gives a = 276 — so the aperture is video x 364-916.
+
+   That CUTS HER ARMS, and it is not a bug to be tuned away. Clearing
+   her outstretched hands needs a >= 442, which is landscape; there is
+   no portrait ellipse that holds a figure whose widest axis is
+   horizontal. Her forearms run out behind the sight edge and her hands,
+   the root spread and most of the soil mound sit outside the oval. A
+   figure breaking the frame is a real device and this reads as one —
+   but the honest fix is a PORTRAIT RENDER of the clip, not a crop.
+   Phase two of the current clip is already a vertical column and sits
+   in this oval almost perfectly; phase one is a wide mound and fights
+   it. The two halves want different frames.
+
+   THE CROP: x 364-916, y 0-690. 552x690 is 4:5 to the pixel, matching
+   the aperture, so the mapping is a uniform scale:
+       width   1280/552 = 231.8841%
+       height   720/690 = 104.3478%
+       left    -364/552 =  -65.9420%
+   y=690 is the soil line — the clip's bottom 4.2% is empty cream, and
+   cropping it is what closes the gap under the soil. Do not reopen it
+   by zooming out to save the arms. */
+.cv-oval {
+  position: relative;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 340px;
+  aspect-ratio: 664 / 802;
+}
+@media (min-width: 640px) {
+  /* Capped against the viewport as well as in pixels so the headline,
+     the button and the scroll cue still land above the fold on a short
+     laptop screen instead of being pushed off by the picture. */
+  .cv-oval { max-width: min(470px, calc(64svh * 0.8279)); }
+}
+
+/* The aperture: the ellipse is centred in a 664x802 viewBox with
+   semi-axes 276x345. These numbers have to agree with the inline SVG in
+   CanopyUI.tsx or the picture shows past the sight edge. */
+.cv-oval-glass {
+  position: absolute;
+  top: 6.9825%;
+  right: 8.4337%;
+  bottom: 6.9825%;
+  left: 8.4337%;
+  clip-path: ellipse(50% 50% at 50% 50%);
+  overflow: hidden;
+  background: #f3e9d2;
+}
+
+/* The crop, applied to a WRAPPER rather than to the media itself:
+   next/image's `fill` writes its own inline width/height/inset, which
+   would win over anything declared here. */
+.cv-oval-plate {
+  position: absolute;
+  top: 0;
+  left: -65.9420%;
+  width: 231.8841%;
+  height: 104.3478%;
+}
+
+/* The contour rings. Non-scaling strokes, so the hairline stays a
+   hairline at every size — the same promise the contour field makes. */
+.cv-oval-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: #c9a227;
+  pointer-events: none;
+}

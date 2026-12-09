@@ -21,29 +21,35 @@
  */
 
 /**
- * Does v1 let someone point a camera at a plant?
+ * Does v1 let someone point a camera at a plant? YES — settled 2026-12-04.
  *
- * THIS ONE BLOCKS TWO SECTIONS. The brief makes "snap a plant, confirm its
- * name, get its care profile" the hero and section 2 — the lead promise of
- * the page. The v1 Plan's scope table puts the photo path on the far side
- * of the v1/v2 line:
+ * Two documents answer it and they agree:
  *
- *   v1 · Photo-to-sprite — "Internal tool: you generate, review and
- *        approve the starter library"
- *   v2 · Photo-to-sprite — "Open to users: a photo identifies the plant,
- *        the generator draws it if it's new"
+ *   Canopy Plan Summary (2026-12-04), v1 scope item 1 — "Plant photo ID:
+ *   Pl@ntNet as the main identifier, Plant.id as backup."
  *
- * Identifying a plant and drawing a new sprite for one are two different
- * steps, and v1 plainly ships the second internally. Whether it ships the
- * FIRST — a camera matching against the starter library — is the part
- * neither document settles.
+ *   Canopy Launch Scope · Feature Selection (2026-11-17), Launch list —
+ *   "Scan to identify a plant", with the founder's note: "We will be
+ *   leaning on pre-existing data banks."
  *
- * While this is false the three-step section does not render and the hero
- * says nothing about a camera. If the answer turns out to be no, that
- * section needs rewriting rather than unhiding: "choose your plant from the
- * library, then plant it" is a different story from "snap a photo".
+ * THIS WAS FALSE UNTIL TODAY, on the strength of a PHOTO-TO-SPRITE row in
+ * the build plan that sits in v2. That was the wrong read. Identifying a
+ * known plant and drawing a new sprite for an unknown one are different
+ * features, and only the second waits for v2 — which the note below this
+ * one said, before resolving it the cautious way anyway.
+ *
+ * True renders the three-step section and unholds three image slots:
+ * step-camera, step-confirm and step-profile in content/canopy.ts.
+ *
+ * The flag stays rather than being deleted. It is still the single switch
+ * that holds the page's lead promise, and a promise worth making is worth
+ * being able to withdraw in one line.
+ *
+ * Note what this does NOT turn on: the copy never claims the app got the
+ * name right. The user confirms it. That rule comes from the brief, not
+ * from this flag, and it survives the flag either way.
  */
-export const V1_HAS_CAMERA: boolean = false;
+export const V1_HAS_CAMERA: boolean = true;
 
 /**
  * Keep the batch lookup on the Canopy page?
@@ -87,15 +93,15 @@ export const CANOPY_INCLUDED_WITH_BOX: boolean = false;
 /**
  * Show the dryad as a teaser now, or hold it?
  *
- * The plan has the dryad out of the app for v1 with social shorts allowed
- * to start, so a silhouette labelled "coming next" is consistent with it.
- * Held anyway until the founder says so — a character is the kind of thing
- * a person wants to reveal on their own timing.
+ * ON as of 2026-12-04, by the founder, with the art in hand.
  *
- * Blocked on art either way: the teaser needs the cropped reveal from the
- * reference set.
+ * The dryad is v2 per the Canopy Plan Summary, so a silhouette labelled
+ * "coming next" is consistent with the plan. The card shows phase 1 of the
+ * character and nothing more: no face, no skin, no colouring, no chest
+ * bloom. The full design stays private until the reveal, which is the
+ * founder's to time.
  */
-export const CANOPY_SHOWS_DRYAD: boolean = false;
+export const CANOPY_SHOWS_DRYAD: boolean = true;
 
 /**
  * Add the schools and districts line now?
@@ -119,3 +125,45 @@ export const CANOPY_SHOWS_SCHOOLS_LINE: boolean = false;
  * in content/canopy.ts, set this true, and check the page.
  */
 export const PREVIEW_ART_READY: boolean = false;
+
+/**
+ * Is there a dryad video to put at the top of the page?
+ *
+ * YES, as of 2026-12-04 — the founder's own render, "Short Preview of
+ * Dryad", supplied that afternoon and processed before it was served.
+ *
+ * A NOTE ON WHAT THIS FLAG NOW MEANS. It no longer guards an absent
+ * file; it guards a PROCESSED one. The source cannot be dropped into
+ * public/ as it came: it was 19.3 MB of HEVC on a warm cream ground, and
+ * HEVC does not play in Chrome or Firefox. What ships is keyed to pure
+ * black and transcoded to H.264 at 1.1 MB. docs/canopy-art-plan.md has
+ * the exact ffmpeg recipe, so the next clip can be put through the same
+ * mill rather than reverse-engineered.
+ *
+ * Setting this false returns the hero to the poster alone, which is a
+ * complete hero — it is also exactly what anyone with reduced motion
+ * sees, so it is never an untested path.
+ *
+ * THE EARLIER REJECTED CLIP is a separate thing and stays rejected: the
+ * Gen-4.5 run that lit her as a fully rendered character and flared her
+ * hem wider than her shoulders. The founder's own render replaces it.
+ */
+export const CANOPY_HERO_VIDEO_READY: boolean = true;
+
+/**
+ * Are Seeds in v1?
+ *
+ * OPEN — and it is the founder's own open decision, listed in the Canopy
+ * Plan Summary (2026-12-04): "are Seeds in v1? The preview art shows Seeds
+ * earned from watering, but the plan doesn't place Seeds in v1. Either add
+ * them to v1 or label that image 'coming next'."
+ *
+ * False takes the second option exactly as written: the watering row
+ * carries a "Coming next" chip and its copy describes the check-in, which
+ * is v1, without naming the currency, which is not. True drops the chip and
+ * swaps in CANOPY_SEEDS_BODY, which names Seeds.
+ *
+ * The cautious default is not a guess about the product — it is the only
+ * position that does not promise a currency the plan has not placed.
+ */
+export const CANOPY_SEEDS_IN_V1: boolean = false;

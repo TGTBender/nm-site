@@ -40,3 +40,18 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# the dryad's full design — NEVER COMMITTED, and not because it is large
+#
+# public/ is served verbatim, so a file placed here is a public URL the
+# moment it is pushed, whether or not any page links to it. The plan is
+# that the website shows the dryad only as a silhouette and her full
+# design — her face, her skin, the bloom in her chest — stays private
+# until the reveal. dryad.png is that full design. It renders nowhere
+# (CANOPY_SHOWS_DRYAD is false and the teaser uses dryad-skirt.png), so
+# nothing would have warned anybody; it would simply have been sitting at
+# /canopy/dryad.png for anyone who guessed the name.
+#
+# The file stays on disk. It is the reference the silhouette was cut
+# from. It just never enters a commit.
+public/canopy/dryad.png
