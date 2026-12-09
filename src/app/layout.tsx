@@ -7,6 +7,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { WorldBackground } from "@/components/WorldBackground";
 import { SiteFooter } from "@/components/SiteFooter";
 import { OG_IMAGE, SITE_URL } from "@/lib/og";
+import { organizationSchemaJson } from "@/lib/org-schema";
 
 /**
  * next/font self-hosts these, so no request ever goes to Google and
@@ -80,6 +81,17 @@ export default function RootLayout({
       className={`${playfair.variable} ${inter.variable}`}
     >
       <body className="font-sans antialiased">
+        {/* The Organization record, once for the whole site rather than
+            per route: it describes who publishes naturesmastermind.org,
+            which does not change from page to page, and repeating it
+            would hand a crawler the same entity several times over.
+
+            In <body> rather than <head> because Next owns <head> through
+            the metadata API, and JSON-LD is valid in either. */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: organizationSchemaJson() }}
+        />
         <Providers>
           <WorldBackground />
           <SiteHeader />
