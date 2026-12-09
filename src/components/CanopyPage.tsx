@@ -325,6 +325,12 @@ function CollageBand({
                    this band exists to shorten. The strip takes the whole
                    cell — it is 21:9 and wants the width.
 
+                   THE CAP STARTS AT sm, not at every width. Below the
+                   breakpoint the band is one column, so there is no
+                   neighbour to keep a handset in scale with — and 300px
+                   inside a 327px column just draws the art 9% smaller
+                   than the phone it is being looked at on could show it.
+
                    NOT ROW_FRAME.width, which is written for a half-page
                    column: its phone entry omits w-full (fine beside a
                    paragraph, collapses the aspect box in a grid cell) and
@@ -333,7 +339,7 @@ function CollageBand({
                    into 300px. */
                 className={
                   row.frame === "phone"
-                    ? "mx-auto w-full max-w-[300px]"
+                    ? "mx-auto w-full sm:max-w-[300px]"
                     : "w-full"
                 }
               />
