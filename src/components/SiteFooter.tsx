@@ -120,7 +120,7 @@ export function SiteFooter() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`Nature's Mastermind on ${s.name}`}
-                      className="nm-social"
+                      className="nm-social nm-tap"
                     >
                       {glyph}
                     </a>

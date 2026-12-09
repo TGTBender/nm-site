@@ -187,8 +187,13 @@ export function SiteHeader() {
       {/* `relative`, so the centred pendant below pins to this bar rather
           than to the fixed header. */}
       <div className="relative mx-auto flex max-w-[1240px] items-center justify-between px-6 sm:px-10">
+        {/* nm-tap because the wordmark is hidden below md, leaving the
+            link as a bare 32px disc on exactly the screens where it is
+            hardest to hit. On a desktop the wordmark already carries it
+            past 44 and max() leaves it alone. */}
         <Link
           href="/"
+          className="nm-tap"
           style={{
             display: "flex",
             alignItems: "center",
@@ -287,7 +292,13 @@ export function SiteHeader() {
               with the mark for the middle of the bar, and no arrangement of
               them left the centre free. Behind one button the bar is a
               wordmark, a pendant and a way in. */}
+          {/* nm-tap: the icon is 22px in 4px of padding, so the button
+              draws 30x30 and is the only way to reach any page on a
+              phone. The class gives it a 44x44 target without moving the
+              icon. Nothing sits within 44px of it at any width — the CTA
+              beside it is gap-5 away and hidden below lg. */}
           <button
+            className="nm-tap"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileMenuOpen}
