@@ -204,7 +204,7 @@ export function BGEPage() {
           announcing itself while the body scrolls. */}
       <section
         id="why"
-        className="sec px-6 py-72 sm:px-10"
+        className="sec px-6 pb-[var(--sec-pad-leap)] pt-72 sm:px-10"
         data-bg="cream"
       >
         <div className="mx-auto grid max-w-[1240px] grid-cols-1 gap-10 md:grid-cols-12 md:gap-12">
@@ -350,7 +350,7 @@ export function BGEPage() {
           card and the code on the bag are the mechanism behind "with
           documentation on every run" in the lane copy. */}
       <section
-        className="sec relative overflow-hidden px-6 py-72 sm:px-10"
+        className="sec relative overflow-hidden px-6 pb-72 pt-[var(--sec-pad-leap)] sm:px-10"
         data-bg="black"
       >
         <div className="mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-14 md:grid-cols-2 md:gap-16">

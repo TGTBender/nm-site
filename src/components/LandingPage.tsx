@@ -381,7 +381,14 @@ export function LandingPage() {
           on paper-coloured ground than on ink. Padding is 288px because
           a cream transition zone is 560px and content must clear half. */}
       <section
-        className="sec px-6 pb-72 pt-[var(--sec-pad-leap)] sm:px-10"
+        /* BOTH EDGES TAKE THE LEAP PAD, because what follows this
+           section is not fixed. #comparison renders only when there is
+           comparison data (hasComparisonData); without it this cream
+           section sits straight on the green one, and that foot is a
+           boundary rather than the cream-to-cream rhythm it looks like in
+           the source. Sized for the boundary either way: when #comparison
+           does render, the pair just breathes a little wider. */
+        className="sec px-6 py-[var(--sec-pad-leap)] sm:px-10"
         data-bg="cream"
         id="evidence"
       >
@@ -762,7 +769,7 @@ export function LandingPage() {
 
       {/* ── 04 Markets ─────────────────────────────────────────── */}
       <section
-        className="sec px-6 pb-[var(--sec-pad-leap)] pt-48 sm:px-10"
+        className="sec px-6 pb-[var(--sec-pad-leap)] pt-[var(--sec-pad-bump)] sm:px-10"
         data-bg="black"
         id="markets"
       >

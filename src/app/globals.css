@@ -73,33 +73,25 @@
   }
 }
 
-/* What a landing-style section leaves where the ground changes under it.
-   Separate from the zones above, because these are not derived on the
-   desktop: 288px is the rhythm the landing page was built to and it is
-   deliberately kept, so nothing about that page moves on a wide screen.
+/* What a section leaves where the ground changes under it: half the
+   blend that reaches into it, plus 60px so the first or last thing you
+   read is not sitting on the last of the gradient.
 
-   On a phone they fall to half the (already smaller) zone plus 60px,
-   which is the same clearance rule /canopy uses. That takes roughly
-   490px out of the landing page without touching its proportions where
-   there was room for them.
+   NO MEDIA QUERY, because it needs none — --world-leap and --world-bump
+   already move at the breakpoint, so one definition gives 340/240 on a
+   desktop and 240/180 on a phone. This is the same rule /canopy was
+   written to; it now reads these rather than repeating the calc.
 
-   ONE THING THIS DOES NOT FIX, recorded so it is a decision rather than
-   an oversight: 288px against the desktop leap zone leaves 8px of
-   clearance, so the last line before a dark-to-cream boundary sits
-   almost on the gradient. Correct would be 340px, as /canopy uses — and
-   that is 52px per edge over eight edges, which lengthens the page on
-   exactly the screens that are not short of room. Left as it was found,
-   deliberately; changing the +60 below is the only dial it needs. */
+   THE OLD VALUE WAS 288px EVERYWHERE, which against a 560px leap left
+   8px of clearance — the last line before a dark-to-cream boundary sat
+   almost on top of the moving gradient. It had been that way long
+   enough to look intentional. Correcting it costs about 370px of height
+   on a wide screen, which is the trade: a page is a little longer where
+   there was room, and nothing is ever read against a ground that is
+   visibly changing under it. */
 :root {
-  --sec-pad-leap: 288px;
-  --sec-pad-bump: 288px;
-}
-
-@media (max-width: 639px) {
-  :root {
-    --sec-pad-leap: calc(var(--world-leap) / 2 + 60px);
-    --sec-pad-bump: calc(var(--world-bump) / 2 + 60px);
-  }
+  --sec-pad-leap: calc(var(--world-leap) / 2 + 60px);
+  --sec-pad-bump: calc(var(--world-bump) / 2 + 60px);
 }
 
 @theme inline {

@@ -161,13 +161,16 @@ function ScrollCue() {
  * 60px so the first thing you read is not sitting on the last of the
  * gradient. Deriving it means the two can never disagree.
  *
- * It was 340px hard-coded against a 560px zone. That still resolves to
- * 340px on a desktop. On a phone the zone drops to 360px under a media
- * query and this follows it down to 240px — and since /canopy sits on
- * three of these boundaries, that is 300px of empty ground returned on
- * the screens that could least afford it.
+ * It was 340px hard-coded against a 560px zone. It still resolves to
+ * 340px on a desktop; on a phone the zone drops and this follows it down
+ * to 240px, which over three boundaries is 300px of empty ground
+ * returned on the screens that could least afford it.
+ *
+ * The arithmetic lives in globals.css now and every page on a boundary
+ * uses it, so this is the property rather than a second copy of the
+ * same calc.
  */
-const ZONE_CLEARANCE = "calc(var(--world-leap) / 2 + 60px)";
+const ZONE_CLEARANCE = "var(--sec-pad-leap)";
 
 function FeatureRow({ row, index }: { row: Row; index: number }) {
   const reveal = useReveal();
