@@ -31,5 +31,5 @@ export const SOCIALS: Social[] = [
     url: "https://www.facebook.com/profile.php?id=61597527473226",
   },
   { name: "LinkedIn", url: "" },
-  { name: "YouTube", url: "" },
+  { name: "YouTube", url: "https://www.youtube.com/@naturesmastermind" },
 ];
