@@ -312,6 +312,27 @@ body {
   display: inline-flex;
   color: rgba(245, 239, 230, 0.44);
   transition: color 0.35s var(--ease-out-quart);
+  /* The mark is drawn at 18px, which is the right size for it and far
+     too small to hit. 18x18 is under the 24x24 WCAG asks for and well
+     under the 44x44 a thumb actually wants, and four of these are real
+     links now. */
+  position: relative;
+}
+
+/* THE HIT AREA IS A PSEUDO-ELEMENT, NOT PADDING. Padding or a min-width
+   would change the glyph's box and push the row around; this leaves the
+   layout untouched and only grows what responds to a finger. -13px on an
+   18px mark gives 44x44.
+
+   The row's own gap has to carry the rest: at the old 20px the marks sat
+   38px apart, so 44px targets would have overlapped by 6px and a tap in
+   the overlap would land on whichever happened to be painted last. The
+   footer uses gap-7 now, which is a 46px pitch and leaves 2px between
+   neighbouring targets. Change one and the other has to move with it. */
+.nm-social::after {
+  content: "";
+  position: absolute;
+  inset: -13px;
 }
 .nm-social:hover,
 .nm-social:focus-visible {

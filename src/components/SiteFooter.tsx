@@ -102,7 +102,12 @@ export function SiteFooter() {
             the footer is complete before the accounts exist without putting
             a dead link on the page. */}
         <div className="flex flex-col gap-4 sm:items-end">
-          <ul className="flex items-center gap-5">
+          {/* gap-7, not gap-5, and it is load-bearing rather than taste:
+              the marks carry a 44x44 hit area that reaches 13px past the
+              18px glyph on every side, so anything tighter than a 44px
+              pitch makes neighbouring targets overlap. See .nm-social in
+              globals.css. */}
+          <ul className="flex items-center gap-7">
             {SOCIALS.map((s) => {
               const Icon = SOCIAL_ICONS[s.name];
               if (!Icon) return null;
