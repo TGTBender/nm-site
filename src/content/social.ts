@@ -20,7 +20,7 @@ export type Social = { name: string; url: string };
 
 export const SOCIALS: Social[] = [
   { name: "Instagram", url: "https://www.instagram.com/natures.mastermind/" },
-  { name: "TikTok", url: "" },
+  { name: "TikTok", url: "https://www.tiktok.com/@naturesmastermind" },
   /* The numeric profile.php form, which is what a Page has before
      anyone claims a username for it. It is not the prettier URL but it is
      the durable one: the id never changes, and it keeps resolving after a
