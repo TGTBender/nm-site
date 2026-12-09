@@ -183,7 +183,7 @@ export function LandingPage() {
     <>
       {/* ── Hero ───────────────────────────────────────────────── */}
       <section
-        className="sec px-6 pb-72 pt-36 sm:px-10"
+        className="sec px-6 pb-[var(--sec-pad-leap)] pt-36 sm:px-10"
         data-bg="black"
         id="top"
       >
@@ -381,7 +381,7 @@ export function LandingPage() {
           on paper-coloured ground than on ink. Padding is 288px because
           a cream transition zone is 560px and content must clear half. */}
       <section
-        className="sec px-6 py-72 sm:px-10"
+        className="sec px-6 pb-72 pt-[var(--sec-pad-leap)] sm:px-10"
         data-bg="cream"
         id="evidence"
       >
@@ -512,7 +512,7 @@ export function LandingPage() {
           to notice is how a page of dashes reaches a customer. */}
       {hasComparisonData && (
         <section
-          className="sec px-6 pb-72 sm:px-10"
+          className="sec px-6 pb-[var(--sec-pad-leap)] sm:px-10"
           data-bg="cream"
           id="comparison"
         >
@@ -664,7 +664,11 @@ export function LandingPage() {
       )}
 
       {/* ── 03 Operating model ─────────────────────────────────── */}
-      <section className="sec px-6 py-72 sm:px-10" data-bg="green" id="model">
+      <section
+        className="sec px-6 pb-[var(--sec-pad-bump)] pt-[var(--sec-pad-leap)] sm:px-10"
+        data-bg="green"
+        id="model"
+      >
         <div className="mx-auto w-full max-w-[1240px]">
           <Label section="model" text="Operating model" />
 
@@ -758,7 +762,7 @@ export function LandingPage() {
 
       {/* ── 04 Markets ─────────────────────────────────────────── */}
       <section
-        className="sec px-6 pb-72 pt-48 sm:px-10"
+        className="sec px-6 pb-[var(--sec-pad-leap)] pt-48 sm:px-10"
         data-bg="black"
         id="markets"
       >
@@ -879,7 +883,11 @@ export function LandingPage() {
 
       {/* ── 05 Platform ────────────────────────────────────────── */}
             {/* Cream. The lanes are the other thing a client is here for. */}
-      <section className="sec px-6 py-72 sm:px-10" data-bg="cream" id="platform">
+      <section
+        className="sec px-6 py-[var(--sec-pad-leap)] sm:px-10"
+        data-bg="cream"
+        id="platform"
+      >
         <div className="mx-auto w-full max-w-[1240px]">
           <Label section="platform" text="Platform" />
 
@@ -988,7 +996,11 @@ export function LandingPage() {
       </section>
 
       {/* ── 06 Ways in ───────────────────────────────────────── */}
-      <section className="sec px-6 pb-56 pt-72 sm:px-10" data-bg="black" id="mission">
+      <section
+        className="sec px-6 pb-56 pt-[var(--sec-pad-leap)] sm:px-10"
+        data-bg="black"
+        id="mission"
+      >
         <div className="mx-auto w-full max-w-[1240px]">
           <Label section="ways-in" text="Ways in" />
 

@@ -73,6 +73,35 @@
   }
 }
 
+/* What a landing-style section leaves where the ground changes under it.
+   Separate from the zones above, because these are not derived on the
+   desktop: 288px is the rhythm the landing page was built to and it is
+   deliberately kept, so nothing about that page moves on a wide screen.
+
+   On a phone they fall to half the (already smaller) zone plus 60px,
+   which is the same clearance rule /canopy uses. That takes roughly
+   490px out of the landing page without touching its proportions where
+   there was room for them.
+
+   ONE THING THIS DOES NOT FIX, recorded so it is a decision rather than
+   an oversight: 288px against the desktop leap zone leaves 8px of
+   clearance, so the last line before a dark-to-cream boundary sits
+   almost on the gradient. Correct would be 340px, as /canopy uses — and
+   that is 52px per edge over eight edges, which lengthens the page on
+   exactly the screens that are not short of room. Left as it was found,
+   deliberately; changing the +60 below is the only dial it needs. */
+:root {
+  --sec-pad-leap: 288px;
+  --sec-pad-bump: 288px;
+}
+
+@media (max-width: 639px) {
+  :root {
+    --sec-pad-leap: calc(var(--world-leap) / 2 + 60px);
+    --sec-pad-bump: calc(var(--world-bump) / 2 + 60px);
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
