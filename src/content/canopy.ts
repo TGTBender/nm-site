@@ -79,12 +79,12 @@ export type PreviewArt = {
  * rather than "In build" because the page now shows the thing. */
 
 export const CANOPY_STATUS = "Preview";
-export const CANOPY_WINDOW = "v1 arriving early 2027";
+export const CANOPY_WINDOW = "Opening early 2027";
 
 /** Under the screens, and inside their frames where it can survive a
  *  screenshot. The protection and the honesty are the same sentence. */
 export const CANOPY_PREVIEW_NOTE =
-  "These screens show the app in development. What ships may differ.";
+  "These are screens from the app as it is being built. Expect things to move around before it opens.";
 
 /* ── The hero ────────────────────────────────────────────────────
  * A tall video of the dryad, centred, feathered into the page.
@@ -128,14 +128,14 @@ export const CANOPY_HERO_VIDEO = {
   alt: "The Canopy dryad, a garden guide character, shown in silhouette with a crown of ginkgo leaves and fern fronds and a long skirt of woven roots. Her face is not shown.",
 } as const;
 
-export const CANOPY_HEADLINE = "Know every plant you own. Watch it grow.";
+export const CANOPY_HEADLINE = "Get to know every plant you own. Then watch it grow.";
 
 export const CANOPY_SUBLINE =
-  "A garden companion that keeps the record of what you planted, tells you what each plant wants, and draws your whole garden by hand.";
+  "A pocket companion for your garden. It remembers what you planted, tells you what each one is after, and draws the whole plot by hand.";
 
 /** The hero's one button. Points at the list that already exists rather
  *  than opening a second one — see CANOPY_CLOSING. */
-export const CANOPY_CTA = { label: "Get notified", href: "/products#waitlist" };
+export const CANOPY_CTA = { label: "Tell me when it opens", href: "/products#waitlist" };
 
 /* ── The rows ────────────────────────────────────────────────────
  * One feature per row, in the founder's order, alternating sides down the
@@ -171,7 +171,7 @@ export const CANOPY_ROWS: Row[] = [
   {
     key: "snap",
     heading: "Snap a plant",
-    body: "Point your camera at something growing. One photo is enough to start its record.",
+    body: "Point your camera at anything green and press the big gold button. One photo is all it takes to start its story.",
     side: "left",
     frame: "phone",
     art: {
@@ -192,10 +192,10 @@ export const CANOPY_ROWS: Row[] = [
   },
   {
     key: "confirm",
-    heading: "Confirm the name",
+    heading: "Say yes, or set us straight",
     /* The brief's rule, load-bearing: the app offers, the user decides.
        Nothing here says Canopy got it right. */
-    body: "Canopy offers a name and you accept it or correct it. You have the final say on what goes in your garden.",
+    body: "Canopy takes its best guess and hands it straight to you. Agree and it goes in the book. Disagree and you put us right. The last word is always yours.",
     side: "right",
     frame: "phone",
     art: {
@@ -219,10 +219,10 @@ export const CANOPY_ROWS: Row[] = [
   },
   {
     key: "care",
-    heading: "Get its care profile",
+    heading: "Find out what it likes",
     /* Watering, light, soil, companions — all cultivation. No edible, no
        medicinal, no health. That line is not negotiable on this page. */
-    body: "Watering, light, soil and companion plants, in one card you can read at a glance. Then it goes into your plot.",
+    body: "How much water, how much sun, what sort of soil, and which neighbours it gets along with. One card, short enough to read while you are still standing in the garden. Then it joins your plot.",
     side: "left",
     frame: "phone",
     art: {
@@ -263,7 +263,7 @@ export const CANOPY_ROWS: Row[] = [
   {
     key: "stages",
     heading: "Your garden, drawn by hand",
-    body: "Every plant in Canopy is drawn in one artist's style, and every plant grows. Log its care and it moves through three stages, so a plot you have tended looks different from one you have not.",
+    body: "Every plant in Canopy is drawn by one pair of hands, and every single one of them grows. Look after it and it moves through three stages, so a plot somebody has loved looks nothing like a plot that got forgotten.",
     side: "right",
     frame: "strip",
     art: {
@@ -313,7 +313,7 @@ export const CANOPY_ROWS: Row[] = [
        describes the check-in, which is v1, rather than the currency, which
        is undecided. canopy-decisions.ts · CANOPY_SEEDS_IN_V1 swaps in the
        line below when that question is answered. */
-    body: "Check in when you water, and the plot remembers. Tending a real plant is what moves it along.",
+    body: "Give it a drink, then tell Canopy you did. The plot keeps count. Looking after the real plant is what moves the drawn one along.",
     side: "left",
     frame: "phone",
     comingNext: true,
@@ -342,7 +342,7 @@ export const CANOPY_ROWS: Row[] = [
   {
     key: "dryad",
     heading: "Meet the dryad",
-    body: "A garden guide, grown from the ground up. She points out what needs water and teaches you about the plants you are growing.",
+    body: "A garden guide, grown from the ground up. She will nudge you towards whatever is looking thirsty, and tell you things about your plants you would not have thought to ask.",
     side: "right",
     frame: "figure",
     comingNext: true,
@@ -382,7 +382,7 @@ export const CANOPY_ROWS: Row[] = [
 
 /** Swapped into the watering row's body when Seeds are settled for v1. */
 export const CANOPY_SEEDS_BODY =
-  "Check in when you water, and the plot remembers. Caring for a real plant is what earns Seeds.";
+  "Give it a drink, then tell Canopy you did. The plot keeps count, and looking after the real plant is what earns Seeds.";
 
 /* ── The closing band ────────────────────────────────────────────
  * ONE LIST, NOT TWO. Every Viridian box connects to Canopy, so the
@@ -393,9 +393,9 @@ export const CANOPY_SEEDS_BODY =
  * either a form or a button; this is why it is the button. */
 
 export const CANOPY_CLOSING = {
-  line: "Canopy opens in early 2027. Put your name down and we will write when it does.",
-  cta: { label: "Get notified", href: "/products#waitlist" },
-  note: "Every Viridian box connects to Canopy, so the list for one is the list for the other.",
+  line: "Canopy opens its gate in early 2027. Leave your name and we will write the moment it does.",
+  cta: { label: "Tell me when it opens", href: "/products#waitlist" },
+  note: "Every Viridian box connects to Canopy, so one list covers both. No need to put your name down twice.",
 };
 
 /* ── Kept, not rendered ──────────────────────────────────────────
@@ -448,5 +448,5 @@ export type Teaser = {
 export const CANOPY_CLASSROOMS: Teaser = {
   name: "Canopy for classrooms",
   description:
-    "A version built for schools and districts, so a class can grow a garden together. Coming next.",
+    "A version for schools and districts, so a whole class can grow one garden together. Coming next.",
 };
