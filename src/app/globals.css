@@ -40,6 +40,37 @@
      off-white ground override --hairline with the ink variant. */
   --hairline: rgba(255, 255, 255, 0.12);
   --hairline-ink: rgba(59, 37, 16, 0.16);
+
+  /* How tall a ground change is, and therefore how much room a section
+     has to leave around one. lib/world.ts paints a blend of this height
+     centred on the boundary, so half of it reaches into each neighbour
+     and a section's padding at that edge must clear half plus a margin.
+
+     THEY LIVE IN CSS SO THERE IS ONE NUMBER, NOT TWO. The engine reads
+     these at build time and the pages that sit on a boundary derive
+     their padding from the same property with calc(). A JS constant
+     could not be shared that way: the padding is rendered on the server,
+     where there is no viewport to measure, so anything the engine
+     computed from innerWidth would have to be duplicated by hand in the
+     markup and would drift the first time one of them changed.
+
+     --world-bump is a move within one family; --world-leap is dark to
+     cream, the biggest jump on the site and the only one on /canopy. */
+  --world-bump: 360px;
+  --world-leap: 560px;
+}
+
+/* A FIXED PIXEL BLEND IS NOT THE SAME THING ON A PHONE. 560px of
+   transition is two thirds of a 812px screen, and /canopy carries three
+   of them, so a visitor met 680px of empty ground between the hero and
+   the first app screen — most of a screen of gradient before anything to
+   read. The blend still has to be tall enough to hide its own edges; it
+   does not have to be tall enough for a desktop. */
+@media (max-width: 639px) {
+  :root {
+    --world-bump: 240px;
+    --world-leap: 360px;
+  }
 }
 
 @theme inline {

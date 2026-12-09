@@ -46,9 +46,9 @@ import { useReveal } from "@/lib/motion";
  *     gradient run and a glow element per boundary, so every extra
  *     section costs. The rows are rows, not sections.
  *   - ONE ground change, at the hero's foot, and lib/world.ts charges
- *     560px of blend for a dark-to-cream edge. Hence 340px on the hero's
+ *     --world-leap of blend for a dark-to-cream edge. Hence the
  *     bottom and the rows' top — and again at the closing band, which
- *     meets the black footer. Clearance is always the padding minus 280,
+ *     meets the black footer. Clearance is the padding minus half the
  *     and it does not vary with the copy: the content height cancels.
  *   - The hero's clip is keyed to pure black and screened, so the
  *     contour field runs straight through where its background was. See
@@ -152,6 +152,23 @@ function ScrollCue() {
  * failing to load. The alternation is purely `col-start` at md and up:
  * `side: "right"` puts the art in columns 7–12 and the copy in 1–5.
  */
+/**
+ * How much room a section leaves where the ground changes under it.
+ *
+ * NOT A NUMBER, and that is the point. lib/world.ts paints a blend of
+ * --world-leap centred on the boundary, so half of it reaches into this
+ * section and the content has to start past that: half the zone, plus
+ * 60px so the first thing you read is not sitting on the last of the
+ * gradient. Deriving it means the two can never disagree.
+ *
+ * It was 340px hard-coded against a 560px zone. That still resolves to
+ * 340px on a desktop. On a phone the zone drops to 360px under a media
+ * query and this follows it down to 240px — and since /canopy sits on
+ * three of these boundaries, that is 300px of empty ground returned on
+ * the screens that could least afford it.
+ */
+const ZONE_CLEARANCE = "calc(var(--world-leap) / 2 + 60px)";
+
 function FeatureRow({ row, index }: { row: Row; index: number }) {
   const reveal = useReveal();
   const shape = ROW_FRAME[row.frame];
@@ -452,7 +469,7 @@ export function CanopyPage() {
           which is the one moment the cue exists for. */}
       <section
         className="sec relative px-6 pt-28 sm:px-10"
-        style={{ paddingBottom: "340px" }}
+        style={{ paddingBottom: ZONE_CLEARANCE }}
         data-bg="black"
         data-canopy=""
       >
@@ -504,7 +521,7 @@ export function CanopyPage() {
         </div>
 
         {/* Pinned to the fold, not to the foot of the section — the
-            section runs 340px past the fold to clear the ground change,
+            section runs ZONE_CLEARANCE past the fold to clear the change,
             and a cue down there would be inviting a scroll the visitor
             has already made. */}
         <div
@@ -524,14 +541,14 @@ export function CanopyPage() {
           The vertical rhythm is the section's own, so it stays even
           whether a row is a tall phone or a wide strip.
 
-          THE 340px HEAD is the other half of the hero's foot: the ground
-          turns from black to cream across 560px centred on this section's
-          top edge, and the first row has to begin clear of it. Same
-          arithmetic as the closing band — clearance is the padding minus
-          280, and it does not vary with the content. */}
+          THE HEAD IS THE OTHER HALF of the hero's foot: the ground
+          turns from black to cream across --world-leap centred on this
+          section's top edge, and the first row has to begin clear of it.
+          Same arithmetic as the closing band — clearance is the padding
+          minus half the zone, and it does not vary with the content. */}
       <section
         className="sec px-6 pb-32 sm:px-10"
-        style={{ paddingTop: "340px" }}
+        style={{ paddingTop: ZONE_CLEARANCE }}
         data-bg="cream"
         data-canopy=""
       >
@@ -558,20 +575,21 @@ export function CanopyPage() {
       {/* ── 3 · Closing ──────────────────────────────────────────
           The bottom padding is not a style choice. The footer is black,
           this is cream, and lib/world.ts gives a cream-to-dark boundary a
-          560px blend zone — half of which reaches up into this section.
+          --world-leap blend zone, half of which reaches up into this section.
           Anything inside it sits on a ground that is visibly moving under
           it while you read.
 
-          THE CLEARANCE IS THE PADDING MINUS 280, EXACTLY, and it does not
-          vary with the copy: the content ends at (top + padding-top + its
-          own height) and the footer begins one padding-bottom after that,
-          so the content height cancels out of the difference. 300px
-          measured 20px of clearance — correct, but 20px. 340 gives 60,
+          THE CLEARANCE IS THE PADDING MINUS HALF THE ZONE, EXACTLY, and
+          it does not vary with the copy: the content ends at (top +
+          padding-top + its own height) and the footer begins one
+          padding-bottom after that, so the content height cancels out of
+          the difference. At the desktop zone, 300px measured 20px of
+          clearance — correct, but 20px. ZONE_CLEARANCE gives 60,
           which is the amount that survives someone lengthening this
           line. */}
       <section
         className="sec px-6 pt-24 sm:px-10"
-        style={{ paddingBottom: "340px" }}
+        style={{ paddingBottom: ZONE_CLEARANCE }}
         data-bg="cream"
         data-canopy=""
       >

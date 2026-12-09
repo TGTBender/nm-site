@@ -31,10 +31,32 @@ const INK: Record<BgName, string> = {
   gold: "ink",
 };
 
-/** Transition zone height in px. Taller for dark<->cream, which is the
- *  biggest jump. Section edge padding must be at least half of this. */
-const TB = 360;
-const TL = 560;
+/**
+ * Transition zone height in px. Taller for dark<->cream, which is the
+ * biggest jump. Section edge padding must be at least half of this.
+ *
+ * READ FROM CSS, NOT WRITTEN HERE, so the sections that have to leave
+ * room for a boundary can derive their padding from the same property
+ * with calc() rather than repeating a number this file owns. That also
+ * makes the zone responsive for free: it shrinks under a media query on
+ * narrow screens, where a 560px blend is two thirds of the viewport.
+ *
+ * The fallbacks are the desktop values, so a missing stylesheet degrades
+ * to the behaviour this file had before.
+ */
+let TB = 360;
+let TL = 560;
+
+function readZones() {
+  const cs = getComputedStyle(document.documentElement);
+  const n = (name: string, fallback: number) => {
+    const v = parseFloat(cs.getPropertyValue(name));
+    return Number.isFinite(v) && v > 0 ? v : fallback;
+  };
+  TB = n("--world-bump", 360);
+  TL = n("--world-leap", 560);
+}
+
 const zoneFor = (a: BgName, b: BgName) =>
   (a === "cream") !== (b === "cream") ? TL : TB;
 
@@ -85,6 +107,12 @@ const ss = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
 export function buildWorld() {
   const w = document.getElementById("world");
   if (!w) return;
+
+  /* Once per build, not once per stop: zoneFor runs inside two loops of
+     sixteen steps per boundary, and getComputedStyle forces a style
+     resolve every call. buildWorld already re-runs on resize, so a zone
+     that changes at a breakpoint is picked up without any new wiring. */
+  readZones();
   const secs = Array.from(document.querySelectorAll<HTMLElement>(".sec"));
 
   // The footer joins the world but must not conjure one. It is a .sec on
