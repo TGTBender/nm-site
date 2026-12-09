@@ -326,7 +326,12 @@ export function SiteHeader() {
             top: "100%",
             left: 0,
             right: 0,
-            backgroundColor: "rgba(11,13,12,0.92)",
+            /* 0.98, not 0.92. The blur is what makes this read as glass;
+               the alpha only decides how much of the page comes through it,
+               and at 0.92 the hero headline was legible straight through the
+               panel and crossed the menu labels. Six points buys the labels a
+               clean ground and the glass still reads. */
+            backgroundColor: "rgba(11,13,12,0.98)",
             backdropFilter: "blur(16px)",
             WebkitBackdropFilter: "blur(16px)",
             backfaceVisibility: "hidden",
