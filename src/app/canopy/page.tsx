@@ -26,14 +26,14 @@ import { OG_IMAGE } from "@/lib/og";
 export const metadata: Metadata = {
   title: "Canopy",
   description:
-    "A pocket companion for your garden. It remembers what you planted, tells you what each one is after, and draws the whole plot by hand. A preview — Canopy opens early 2027.",
+    "Every plant has a story. Snap one photo and we will tell you what it is, then add it to the garden you are growing. A preview — Canopy comes early 2027.",
   alternates: { canonical: "/canopy" },
   openGraph: {
     url: "/canopy",
     images: [OG_IMAGE],
     title: "Canopy · Nature's Mastermind",
     description:
-      "Get to know every plant you own. Then watch it grow. A preview — Canopy opens early 2027.",
+      "Every plant has a story. Let's start yours. A preview — Canopy comes early 2027.",
   },
 };
 

@@ -79,7 +79,7 @@ export type PreviewArt = {
  * rather than "In build" because the page now shows the thing. */
 
 export const CANOPY_STATUS = "Preview";
-export const CANOPY_WINDOW = "Opening early 2027";
+export const CANOPY_WINDOW = "Coming early 2027";
 
 /** Under the screens, and inside their frames where it can survive a
  *  screenshot. The protection and the honesty are the same sentence. */
@@ -128,14 +128,14 @@ export const CANOPY_HERO_VIDEO = {
   alt: "The Canopy dryad, a garden guide character, shown in silhouette with a crown of ginkgo leaves and fern fronds and a long skirt of woven roots. Her face is not shown.",
 } as const;
 
-export const CANOPY_HEADLINE = "Get to know every plant you own. Then watch it grow.";
+export const CANOPY_HEADLINE = "Every plant has a story. Let's start yours.";
 
 export const CANOPY_SUBLINE =
-  "A pocket companion for your garden. It remembers what you planted, tells you what each one is after, and draws the whole plot by hand.";
+  "Snap one photo, and your plant's story begins.";
 
 /** The hero's one button. Points at the list that already exists rather
  *  than opening a second one — see CANOPY_CLOSING. */
-export const CANOPY_CTA = { label: "Tell me when it opens", href: "/products#waitlist" };
+export const CANOPY_CTA = { label: "Save me a spot", href: "/products#waitlist" };
 
 /* ── The rows ────────────────────────────────────────────────────
  * One feature per row, in the founder's order, alternating sides down the
@@ -165,13 +165,28 @@ export type Row = {
   art: PreviewArt;
   /** Renders a small "Coming next" chip above the heading. */
   comingNext?: boolean;
+  /** Rows sharing a band id render SIDE BY SIDE as one collage instead of
+   *  one under another, each still keeping its own heading and body.
+   *
+   *  This exists because of a measurement, not a taste. A 9:16 still is
+   *  capped at 300px so it reads as a handset rather than a poster, but
+   *  the column it sat in was 558px wide and the copy beside it ran 145px
+   *  tall against a 531px picture — 260px of empty to the side and some
+   *  360px of empty below, repeated down the page, with a 160px gap
+   *  between each one. The three app screens are one thought anyway
+   *  (point it, confirm it, read it), so they are one band.
+   *
+   *  Only consecutive rows group. A band id reused further down the list
+   *  makes a second band rather than reaching back for the first. */
+  band?: string;
 };
 
 export const CANOPY_ROWS: Row[] = [
   {
     key: "snap",
+    band: "steps",
     heading: "Snap a plant",
-    body: "Point your camera at anything green and press the big gold button. One photo is all it takes to start its story.",
+    body: "Point your camera at anything green and press the big gold button. That is the whole of it.",
     side: "left",
     frame: "phone",
     art: {
@@ -192,10 +207,11 @@ export const CANOPY_ROWS: Row[] = [
   },
   {
     key: "confirm",
+    band: "steps",
     heading: "Say yes, or set us straight",
     /* The brief's rule, load-bearing: the app offers, the user decides.
        Nothing here says Canopy got it right. */
-    body: "Canopy takes its best guess and hands it straight to you. Agree and it goes in the book. Disagree and you put us right. The last word is always yours.",
+    body: "We'll tell you what it is, and add it to the garden you're growing. Get it wrong and you can put us right. It is your garden.",
     side: "right",
     frame: "phone",
     art: {
@@ -219,6 +235,7 @@ export const CANOPY_ROWS: Row[] = [
   },
   {
     key: "care",
+    band: "steps",
     heading: "Find out what it likes",
     /* Watering, light, soil, companions — all cultivation. No edible, no
        medicinal, no health. That line is not negotiable on this page. */
@@ -262,6 +279,7 @@ export const CANOPY_ROWS: Row[] = [
   },
   {
     key: "stages",
+    band: "tend",
     heading: "Your garden, drawn by hand",
     body: "Every plant in Canopy is drawn by one pair of hands, and every single one of them grows. Look after it and it moves through three stages, so a plot somebody has loved looks nothing like a plot that got forgotten.",
     side: "right",
@@ -305,6 +323,7 @@ export const CANOPY_ROWS: Row[] = [
   },
   {
     key: "watering",
+    band: "tend",
     heading: "Water it, and say so",
     /* SEEDS ARE NOT NAMED IN THE BODY COPY, and that is the point. The
        Plan Summary lists "are Seeds in v1?" as an open decision and says
@@ -313,7 +332,7 @@ export const CANOPY_ROWS: Row[] = [
        describes the check-in, which is v1, rather than the currency, which
        is undecided. canopy-decisions.ts · CANOPY_SEEDS_IN_V1 swaps in the
        line below when that question is answered. */
-    body: "Give it a drink, then tell Canopy you did. The plot keeps count. Looking after the real plant is what moves the drawn one along.",
+    body: "Water it, feed it, check in, and watch your garden grow with you.",
     side: "left",
     frame: "phone",
     comingNext: true,
@@ -382,7 +401,7 @@ export const CANOPY_ROWS: Row[] = [
 
 /** Swapped into the watering row's body when Seeds are settled for v1. */
 export const CANOPY_SEEDS_BODY =
-  "Give it a drink, then tell Canopy you did. The plot keeps count, and looking after the real plant is what earns Seeds.";
+  "Water it, feed it, check in, and watch your garden grow with you. Looking after the real plant is what earns Seeds.";
 
 /* ── The closing band ────────────────────────────────────────────
  * ONE LIST, NOT TWO. Every Viridian box connects to Canopy, so the
@@ -393,8 +412,8 @@ export const CANOPY_SEEDS_BODY =
  * either a form or a button; this is why it is the button. */
 
 export const CANOPY_CLOSING = {
-  line: "Canopy opens its gate in early 2027. Leave your name and we will write the moment it does.",
-  cta: { label: "Tell me when it opens", href: "/products#waitlist" },
+  line: "Coming early 2027. Leave your email to learn more, and we'll let you know when the garden gate opens.",
+  cta: { label: "Save me a spot", href: "/products#waitlist" },
   note: "Every Viridian box connects to Canopy, so one list covers both. No need to put your name down twice.",
 };
 

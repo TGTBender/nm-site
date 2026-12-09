@@ -157,6 +157,27 @@ function FeatureRow({ row, index }: { row: Row; index: number }) {
   const shape = ROW_FRAME[row.frame];
   const artRight = row.side === "right";
 
+  /* A PHONE GETS A NARROWER COLUMN THAN A STRIP OR A FIGURE, because a
+     phone does not fill the one it is given. The 9:16 still is capped at
+     300px so it reads as a handset rather than a poster; in a half-width
+     column that left 260px of cream beside every one of them. The strip
+     and the dryad do fill their column, so they keep the even split. */
+  const narrow = row.frame === "phone";
+  const artCol = narrow
+    ? artRight
+      ? "md:col-span-4 md:col-start-9"
+      : "md:col-span-4 md:col-start-1"
+    : artRight
+      ? "md:col-span-6 md:col-start-7"
+      : "md:col-span-6 md:col-start-1";
+  const textCol = narrow
+    ? artRight
+      ? "md:col-span-7 md:col-start-1 md:row-start-1"
+      : "md:col-span-7 md:col-start-6"
+    : artRight
+      ? "md:col-span-5 md:col-start-1 md:row-start-1"
+      : "md:col-span-5 md:col-start-8";
+
   /* Seeds are the one row whose copy moves with a flag rather than with
      the art. See content/canopy.ts on why the currency is not named while
      the plan has not placed it. */
@@ -169,13 +190,7 @@ function FeatureRow({ row, index }: { row: Row; index: number }) {
       {...reveal(0)}
       className="grid grid-cols-1 items-center gap-10 md:grid-cols-12 md:gap-16"
     >
-      <div
-        className={
-          artRight
-            ? "md:col-span-6 md:col-start-7"
-            : "md:col-span-6 md:col-start-1"
-        }
-      >
+      <div className={artCol}>
         <CanopyPreview
           art={row.art}
           ready={PREVIEW_ART_READY}
@@ -189,13 +204,7 @@ function FeatureRow({ row, index }: { row: Row; index: number }) {
         />
       </div>
 
-      <div
-        className={
-          artRight
-            ? "md:col-span-5 md:col-start-1 md:row-start-1"
-            : "md:col-span-5 md:col-start-8"
-        }
-      >
+      <div className={textCol}>
         {chip && (
           <p style={{ ...eyebrow, color: "var(--cv-terracotta)", marginBottom: "0.8rem" }}>
             Coming next
@@ -245,6 +254,168 @@ function FeatureRow({ row, index }: { row: Row; index: number }) {
       </div>
     </motion.div>
   );
+}
+
+/**
+ * Rows that share a band id, shown side by side.
+ *
+ * Each still keeps its own heading and body — this is a collage, not a
+ * merge, and the three screens still read left to right as three steps.
+ * What goes is the vertical: three stacked rows with a 160px gap between
+ * them ran 1,919px for three pictures that are 531px tall.
+ *
+ * The stills stay capped at the same 300px they have alone. Letting them
+ * grow to fill a third of 1180px would make each one 631px tall — taller
+ * than the single-file version it is meant to shorten.
+ */
+function CollageBand({
+  rows,
+  showNote,
+}: {
+  rows: Row[];
+  showNote: boolean;
+}) {
+  const reveal = useReveal();
+
+  /* THE CELLS ALIGN ON THEIR FEET, NOT THEIR HEADS. A band can hold a
+     9:16 handset next to a 21:9 strip, and those are 531px and 237px
+     tall. Centred, the short one floats in the middle of a column of
+     cream with nothing under it; sitting on the same line, the two read
+     as objects on one surface and the slack moves above the strip where
+     its caption can use it. */
+  return (
+    <motion.div {...reveal(0)}>
+      {/* A CLASS, NOT AN INLINE gridTemplateColumns. The inline style wins
+          over the class at every width, so a three-up stayed three across on
+          a 375px phone and drew each handset 75px wide. The column count has
+          to be able to stop applying below sm, and only a breakpoint class
+          can do that. Both names are written out in full because Tailwind
+          scans source text — a computed `sm:grid-cols-${n}` compiles to
+          nothing at all. */}
+      <div
+        className={`grid grid-cols-1 items-end gap-12 sm:gap-10 ${
+          rows.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"
+        }`}
+      >
+        {rows.map((row, i) => {
+          const body =
+            row.key === "watering" && CANOPY_SEEDS_IN_V1
+              ? CANOPY_SEEDS_BODY
+              : row.body;
+
+          /* A GENTLE ARC ACROSS A THREE-UP: the outer two drop, the
+             middle stays. Three identical rectangles on one baseline
+             read as a specimen sheet; an offset of half a gap is enough
+             to read as arranged by hand, and it is a margin rather than
+             a transform so the captions travel with their pictures and
+             nothing overlaps anything it has to stay clear of. Only on
+             the three-up — a two-up arc just looks like a mistake. */
+          const arc =
+            rows.length === 3 && i !== 1 ? "sm:mt-14" : "";
+
+          return (
+            <div key={row.key} className={`flex flex-col ${arc}`}>
+              <CanopyPreview
+                art={row.art}
+                ready={PREVIEW_ART_READY}
+                ratio={ROW_FRAME[row.frame].ratio}
+                /* The handset keeps the cap it has when it stands
+                   alone: letting a 9:16 grow to fill a third of 1180px
+                   makes it 631px tall, taller than the single-file row
+                   this band exists to shorten. The strip takes the whole
+                   cell — it is 21:9 and wants the width.
+
+                   NOT ROW_FRAME.width, which is written for a half-page
+                   column: its phone entry omits w-full (fine beside a
+                   paragraph, collapses the aspect box in a grid cell) and
+                   its strip entry is the empty string, which would fall
+                   through to the handset cap and squeeze a 21:9 strip
+                   into 300px. */
+                className={
+                  row.frame === "phone"
+                    ? "mx-auto w-full max-w-[300px]"
+                    : "w-full"
+                }
+              />
+              {row.comingNext && (
+                <p
+                  style={{
+                    ...eyebrow,
+                    color: "var(--cv-terracotta)",
+                    marginTop: "1.5rem",
+                  }}
+                >
+                  Coming next
+                </p>
+              )}
+              <h2
+                style={{
+                  fontFamily: "var(--font-display)",
+                  /* Smaller than a solo row's heading: at a third of the
+                     width, the full 2.5rem wraps to three lines and the
+                     three captions stop lining up with each other. */
+                  fontSize: "clamp(1.15rem, 1.7vw, 1.4rem)",
+                  lineHeight: 1.2,
+                  fontWeight: 500,
+                  color: "var(--cv-ink)",
+                  letterSpacing: "-0.01em",
+                  marginTop: row.comingNext ? "0.6rem" : "1.5rem",
+                }}
+              >
+                {row.heading}
+              </h2>
+              <p
+                style={{
+                  marginTop: "0.6rem",
+                  fontSize: "15px",
+                  lineHeight: 1.7,
+                  fontWeight: 300,
+                  color: "var(--cv-body)",
+                }}
+              >
+                {body}
+              </p>
+            </div>
+          );
+        })}
+      </div>
+      {/* The preview note sits under the whole band rather than under one
+          still of three, where it would read as a caveat about that one
+          picture instead of about every screen on the page. */}
+      {showNote && (
+        <p
+          style={{
+            marginTop: "2rem",
+            fontSize: "13px",
+            lineHeight: 1.7,
+            fontWeight: 300,
+            color: "var(--cv-muted)",
+            maxWidth: "48ch",
+          }}
+        >
+          {CANOPY_PREVIEW_NOTE}
+        </p>
+      )}
+    </motion.div>
+  );
+}
+
+/**
+ * CANOPY_ROWS, with consecutive same-band rows gathered into one entry.
+ *
+ * Consecutive only, and deliberately: a band is a position on the page,
+ * not a tag. If the same id turned up again after an unbanded row,
+ * reaching back for it would silently move a row past its neighbours and
+ * break the order the copy is written in.
+ */
+function groupRows(rows: Row[]): Row[][] {
+  const out: Row[][] = [];
+  for (const row of rows) {
+    const last = out[out.length - 1];
+    if (last && row.band && last[0].band === row.band) last.push(row);
+    else out.push([row]);
+  }
+  return out;
 }
 
 export function CanopyPage() {
@@ -358,10 +529,23 @@ export function CanopyPage() {
         data-bg="cream"
         data-canopy=""
       >
-        <div className="mx-auto flex max-w-[1180px] flex-col gap-32 sm:gap-40">
-          {CANOPY_ROWS.map((row, i) => (
-            <FeatureRow key={row.key} row={row} index={i} />
-          ))}
+        {/* 160px between rows was set when every row was a tall phone
+            with a short paragraph beside it, and it made a page you
+            scrolled through cream to get down. With the three app screens
+            now in one band there are half as many seams to separate, so
+            they need less: 96px. */}
+        <div className="mx-auto flex max-w-[1180px] flex-col gap-20 sm:gap-24">
+          {groupRows(CANOPY_ROWS).map((group, i) =>
+            group.length > 1 ? (
+              <CollageBand
+                key={group[0].band}
+                rows={group}
+                showNote={i === 0}
+              />
+            ) : (
+              <FeatureRow key={group[0].key} row={group[0]} index={i} />
+            ),
+          )}
         </div>
       </section>
 
