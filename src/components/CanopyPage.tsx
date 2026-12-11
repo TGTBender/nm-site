@@ -1,8 +1,10 @@
 "use client";
 
 import { motion } from "framer-motion";
+import Image from "next/image";
 
 import {
+  CANOPY_APP_ICON,
   CANOPY_CLOSING,
   CANOPY_CTA,
   CANOPY_HEADLINE,
@@ -600,6 +602,26 @@ export function CanopyPage() {
           {...reveal(0)}
           className="mx-auto max-w-[640px] text-center"
         >
+          {/* THE APP'S OWN MARK, at the point the page asks somebody to
+              join. The art carries its own deep-green ground, so it is
+              drawn as an icon tile rather than laid over the cream —
+              rounded at 22% the way a phone rounds an icon, because that
+              is what it is and the shape says so before the drawing is
+              read. Kept to 88px: it identifies the app here, it does not
+              introduce it, and the hero already did the introducing. */}
+          <Image
+            src={CANOPY_APP_ICON.src}
+            alt={CANOPY_APP_ICON.alt}
+            width={88}
+            height={88}
+            className="mx-auto mb-8 h-[88px] w-[88px] rounded-[20px]"
+            /* A hairline, not a shadow. The tile's green and the cream
+               ground are far enough apart to need no lift, but the
+               drawing runs close to the edge and an undefined edge makes
+               it read as a stain rather than a mark. */
+            style={{ boxShadow: "0 0 0 1px var(--hairline-ink)" }}
+          />
+
           <p
             style={{
               fontFamily: "var(--font-display)",

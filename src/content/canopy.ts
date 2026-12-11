@@ -469,3 +469,38 @@ export const CANOPY_CLASSROOMS: Teaser = {
   description:
     "A version for schools and districts, so a whole class can grow one garden together. Coming next.",
 };
+
+/**
+ * The Canopy app icon.
+ *
+ * Supplied by the founder 2026-12-11 as the app's own mark. The drawing
+ * is the dryad and a fern crozier curled together into a C, gold line
+ * art on deep green — the same character the hero shows in silhouette,
+ * reduced to a mark.
+ *
+ * IT CARRIES ITS OWN GROUND, which decides where it can go. The art is
+ * a filled square of deep green, not a transparent mark, so it reads as
+ * an icon tile rather than an ornament and it cannot be laid over the
+ * page's cream or black the way a knocked-out mark could. That is why it
+ * sits in the closing band, rounded, as an icon — and not, for instance,
+ * behind the headline.
+ *
+ * NOT IN THE HERO, which already leads with the dryad loop. Two
+ * drawings of the same character stacked above the headline would halve
+ * the attention each one gets and push the headline off the fold on a
+ * phone — the one thing the hero's own comment says it is arranged to
+ * avoid. At the foot of the page the mark has no competition and lands
+ * where the decision is made, next to the join button.
+ *
+ * The -01 suffix is load-bearing for the same reason it is on the hero
+ * video: public/ is served with long cache lifetimes and this page has
+ * already been bitten by overwriting an asset in place. When the mark
+ * changes, bump the number — never overwrite.
+ */
+export const CANOPY_APP_ICON = {
+  src: "/canopy/app-icon-01.webp",
+  /* 1024 square at source, drawn at 88. Described rather than called a
+     logo: a screen reader saying "logo" tells somebody nothing about
+     what is on the page. */
+  alt: "The Canopy app icon: a dryad and a curled fern frond drawn together as a letter C, in gold line art on deep green.",
+} as const;
