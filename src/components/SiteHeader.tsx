@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 
 import { PortalEmblem, PortalLinks } from "./PortalEmblem";
+import { CANOPY_APP_ICON } from "@/content/canopy";
 
 /**
  * The site-wide header.
@@ -60,6 +61,23 @@ const CTA: Record<string, NavItem | undefined> = {
    business does rather than where, which is also the landing page's
    headline. */
 const DESCRIPTOR = "Bringing biochar from niche to normal";
+
+/**
+ * Routes that show a product's own mark beside the company's.
+ *
+ * ONE ROUTE, and the map exists so it stays that way on purpose rather
+ * than by nobody having added a second. Canopy is an app with an icon of
+ * its own; the other lines are products on this site and have none. A
+ * mark here reads as "this page is that product", so it belongs only
+ * where the product is a thing you install.
+ *
+ * It does NOT replace the company mark. The left cluster becomes
+ * Nature's Mastermind, then the page's product — the order a breadcrumb
+ * would use, because that is the relationship.
+ */
+const PRODUCT_MARK: Record<string, { src: string; alt: string } | undefined> = {
+  "/canopy": { src: CANOPY_APP_ICON.src, alt: CANOPY_APP_ICON.alt },
+};
 
 /**
  * Routes that paint a light ground.
@@ -124,6 +142,7 @@ export function SiteHeader() {
   const inkMuted = onLight ? "var(--gold-on-light)" : "var(--gold-muted)";
 
   const anchors = ANCHORS[pathname] ?? [];
+  const productMark = PRODUCT_MARK[pathname];
   const cta = CTA[pathname];
   const pages = PAGES.filter((p) => p.href !== pathname);
   const links = [...anchors, ...pages];
@@ -191,6 +210,13 @@ export function SiteHeader() {
             link as a bare 32px disc on exactly the screens where it is
             hardest to hit. On a desktop the wordmark already carries it
             past 44 and max() leaves it alone. */}
+        {/* ONE FLEX CHILD, not two. The bar is justify-between, so a
+            second in-flow child here is not placed beside the first, it
+            is spaced away from it — which put the product mark in the
+            middle of the bar, on top of the centred pendant. The company
+            mark and the product mark are one cluster, so they travel as
+            one child. */}
+        <div className="flex items-center">
         <Link
           href="/"
           className="nm-tap"
@@ -234,20 +260,66 @@ export function SiteHeader() {
                 centred pendant. Below lg the name stays and the tagline
                 waits — the mark in the middle is the thing that must not be
                 crowded. */}
-            <p
-              className="hidden lg:block"
-              style={{
-                fontSize: "var(--text-micro)",
-                fontWeight: 500,
-                letterSpacing: "0.14em",
-                color: inkMuted,
-                textTransform: "uppercase",
-              }}
-            >
-              {DESCRIPTOR}
-            </p>
+            {/* STOOD DOWN WHERE THERE IS A PRODUCT MARK. The note above
+                is the reason: this line is the widest thing on the left
+                and it already ran into the centred pendant between md and
+                lg. Adding 28px beside it and keeping this would put it
+                straight back there, and the mark in the middle is the
+                thing that must not be crowded. */}
+            {!productMark && (
+              <p
+                className="hidden lg:block"
+                style={{
+                  fontSize: "var(--text-micro)",
+                  fontWeight: 500,
+                  letterSpacing: "0.14em",
+                  color: inkMuted,
+                  textTransform: "uppercase",
+                }}
+              >
+                {DESCRIPTOR}
+              </p>
+            )}
           </div>
         </Link>
+
+        {/* THE PRODUCT'S OWN MARK, after the company's.
+            OUTSIDE THE LINK ABOVE, which points at the home page: a
+            Canopy icon that navigated to / would be the one destination
+            it should not have. It is not a link at all — the visitor is
+            already on the page it stands for, so there is nowhere for it
+            to go.
+            Decorative, and empty alt rather than the icon's own: the
+            wordmark beside it already names the company, the page names
+            Canopy in its heading, and a screen reader reading a long
+            drawing description in the header of every Canopy page would
+            be announcing furniture. */}
+        {productMark && (
+          <Image
+            src={productMark.src}
+            alt=""
+            aria-hidden="true"
+            width={28}
+            height={28}
+            priority
+            /* md, not sm: the wordmark beside it is hidden below md, and
+               between 640 and 768 this would have been a second bare disc
+               next to the first with no text to say which was which. */
+            className="ml-3 hidden md:block"
+            style={{
+              width: 28,
+              height: 28,
+              borderRadius: 8,
+              flexShrink: 0,
+              /* Same hairline the closing band's tile carries, in the
+                 header's own ink so it holds on either ground. */
+              boxShadow: onLight
+                ? "0 0 0 1px rgba(34,59,55,0.25)"
+                : "0 0 0 1px rgba(255,255,255,0.15)",
+            }}
+          />
+        )}
+        </div>
 
         {/* THE PENDANT, TRULY CENTRED.
             Absolutely placed rather than sitting in the flex row, because
