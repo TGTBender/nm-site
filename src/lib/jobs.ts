@@ -1,0 +1,114 @@
+/**
+ * ─────────────────────────── the job board ───────────────────────────
+ *
+ * Reads published roles from nm-api. The careers pages render these and
+ * nothing else.
+ *
+ * WHY nm-api AND NOT SUPABASE. The careers brief assumed supabase-js in
+ * this repo with RLS doing the work. nm-api's migration 004 closed that
+ * door deliberately — it revoked schema usage from anon and
+ * authenticated and recorded the reason, ending with "nm-site has no
+ * Supabase code at all". Routing through the API keeps that true. It
+ * also means this file holds no key: /jobs is unauthenticated, the way
+ * a job advert should be.
+ *
+ * FAILURE IS NOT AN EMPTY BOARD. lib/leads.ts treats a dead API as a
+ * lost lead and retries hard, because nobody is waiting. The opposite
+ * applies here: somebody IS waiting, and a careers page that quietly
+ * renders "no open roles" when the API is down tells every visitor the
+ * company is not hiring. So a failed list throws and lets the error
+ * boundary say the truth — that the page could not be loaded — and a
+ * failed single role 404s only when the API actually said 404.
+ */
+
+const API = (
+  process.env.NM_API_URL ?? "https://api.naturesmastermind.org"
+).replace(/\/+$/, "");
+
+/** Longer than leads.ts's ten seconds would gain nothing: a person is
+ *  looking at a spinner, and a cold start that slow is a bug to fix
+ *  rather than a wait to absorb. */
+const TIMEOUT_MS = 8_000;
+
+/**
+ * Five minutes.
+ *
+ * The brief wants on-demand revalidation when a job row changes, which
+ * belongs with the admin screen that does the changing (build step 6).
+ * Until that exists, five minutes is the honest compromise: a role the
+ * founder publishes is live within five minutes without anybody
+ * deploying, and the API is not asked on every visit.
+ */
+export const JOBS_REVALIDATE_SECONDS = 300;
+
+export type JobStatus = "open" | "opening" | "interest" | "closed";
+
+export type Job = {
+  id: string;
+  title: string;
+  slug: string;
+  team: string;
+  location: string;
+  work_type: string;
+  status: JobStatus;
+  opens_on: string | null;
+  closes_on: string | null;
+  summary: string;
+  responsibilities: string[];
+  day_in_field: string[];
+  hard_parts: string[];
+  must_haves: string[];
+  success: string[];
+  /** NULL until decided. The page omits the section rather than
+   *  printing a placeholder — see the migration's note. */
+  pay_summary: string | null;
+  benefits_summary: string | null;
+  ladder: string[];
+  updated_at: string;
+};
+
+async function get<T>(path: string): Promise<T | null> {
+  const res = await fetch(`${API}${path}`, {
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+    next: { revalidate: JOBS_REVALIDATE_SECONDS },
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`nm-api ${path} answered ${res.status}`);
+  return (await res.json()) as T;
+}
+
+export async function listJobs(): Promise<Job[]> {
+  const data = await get<{ jobs: Job[] }>("/jobs");
+  return data?.jobs ?? [];
+}
+
+export async function getJob(slug: string): Promise<Job | null> {
+  const data = await get<{ job: Job }>(`/jobs/${encodeURIComponent(slug)}`);
+  return data?.job ?? null;
+}
+
+/**
+ * The words on the pill.
+ *
+ * `opening` carries a month because "opens soon" is the kind of promise
+ * that ages badly and this one has a date behind it. With no date set it
+ * degrades to the vaguer line rather than inventing one.
+ */
+export function statusLabel(job: Pick<Job, "status" | "opens_on">): string {
+  switch (job.status) {
+    case "open":
+      return "Hiring now";
+    case "opening":
+      return job.opens_on
+        ? `Opens ${new Date(job.opens_on).toLocaleDateString("en-US", {
+            month: "long",
+            year: "numeric",
+            timeZone: "UTC",
+          })}`
+        : "Opening soon";
+    case "interest":
+      return "Accepting interest";
+    case "closed":
+      return "Closed";
+  }
+}
