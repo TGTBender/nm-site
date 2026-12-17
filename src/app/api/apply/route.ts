@@ -185,7 +185,14 @@ export async function POST(request: Request) {
       const confirmation = await resend.emails.send({
         from: MAIL_FROM,
         to: input.email,
-        replyTo: CAREERS_PUBLIC,
+        /* REPLY GOES TO THE REAL INBOX, not to the address printed in
+           the body. CAREERS_PUBLIC is an alias on a forwarder and may
+           not exist yet; a confirmation whose Reply-To bounces is worse
+           than no confirmation, because the candidate believes they have
+           answered us. The body still names the public address — that is
+           what we want on a page and in a signature — but hitting reply
+           always reaches somebody. */
+        replyTo: CAREERS_TO,
         subject: `We have your application — ${job.title}`,
         text: applicantCopy(input.full_name, job.title),
       });

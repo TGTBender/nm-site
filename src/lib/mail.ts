@@ -69,13 +69,24 @@ export function mailMisconfigured(route: string): Response {
  * forwarding (eforward*.registrar-servers.com), so this is an alias to
  * add, not a mail system to build.
  *
- * CAREERS_TO is where the mail actually lands — the founder's own inbox,
- * at their direction (2026-12-16). Kept separate so the address on the
- * page can stay constant while the person reading it changes.
+ * CAREERS_TO is where the mail actually lands, at the founder's
+ * direction (2026-12-16). Kept a separate constant from CAREERS_PUBLIC
+ * so the address on the page stays constant while the person reading it
+ * changes — which it already has once.
  *
- * NOT MAIL_TO. The site's other forms go to nm@thegreenestthumb.org,
- * which is the sales desk. An application is not a lead and must not
- * arrive in the same pile as one.
+ * IT IS THE SAME ADDRESS AS MAIL_TO, AND THAT IS A DECISION, NOT AN
+ * OVERSIGHT. The first version held them apart on the argument that an
+ * application is not a lead and should not land in the same pile. The
+ * founder's answer was to use the one inbox they actually read, which is
+ * the better trade: a pile somebody opens beats a tidy one they forget,
+ * and the seven-day promise is kept by a person, not by a folder. What
+ * makes it workable is that every application's subject begins
+ * "Application:" or "APPLICATION NOT RECORDED:", so a filter separates
+ * them in one rule — and the portal, not this inbox, is the record.
+ *
+ * It is also the steadier address of the two offered. thegreenestthumb.org
+ * is the domain Resend already sends as, so a reply from it is aligned,
+ * and its MX is the founder's own mail rather than a forwarder.
  */
 export const CAREERS_PUBLIC = "careers@naturesmastermind.org";
-export const CAREERS_TO = "naturesmastermind@gmail.com";
+export const CAREERS_TO = "nm@thegreenestthumb.org";
