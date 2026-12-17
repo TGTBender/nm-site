@@ -3,9 +3,18 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { StatusPill } from "@/components/JobList";
-import { getJob, JOBS_REVALIDATE_SECONDS, statusLabel } from "@/lib/jobs";
+import { getJob, statusLabel } from "@/lib/jobs";
 
-export const revalidate = JOBS_REVALIDATE_SECONDS;
+/* A LITERAL, and it has to be. Next reads this export statically
+   while collecting page data, so it cannot be an imported constant —
+   `export const revalidate = JOBS_REVALIDATE_SECONDS` builds clean,
+   passes tsc, and then fails the production build with "Invalid segment
+   configuration export detected". That is what took the careers page off
+   the live site on 2026-12-16.
+
+   Keep this in step with JOBS_REVALIDATE_SECONDS in lib/jobs.ts, which
+   is the fetch option and MAY be a variable. */
+export const revalidate = 300;
 
 /** `params` is a Promise in this version of Next. */
 type Props = { params: Promise<{ slug: string }> };
