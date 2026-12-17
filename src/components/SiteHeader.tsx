@@ -30,6 +30,18 @@ const PAGES: NavItem[] = [
   { name: "Longevity", href: "/longevity" },
 ];
 
+/**
+ * In the menu, but not in PAGES, and the distinction is the point: the four
+ * above are what we sell. A job is not a lane, so it goes after them —
+ * somebody still deciding should meet the products before the careers page,
+ * the same reasoning that puts the portal links at the foot of the menu.
+ *
+ * On a role page (/careers/<slug>) this still shows, because the exact-path
+ * filter below only drops it on /careers itself. That is wanted: from a
+ * single role, "Careers" is the way back to the board.
+ */
+const SECONDARY: NavItem[] = [{ name: "Careers", href: "/careers" }];
+
 /** Anchors that only make sense while that route is on screen. */
 const ANCHORS: Record<string, NavItem[]> = {
   "/bge": [
@@ -144,7 +156,7 @@ export function SiteHeader() {
   const anchors = ANCHORS[pathname] ?? [];
   const productMark = PRODUCT_MARK[pathname];
   const cta = CTA[pathname];
-  const pages = PAGES.filter((p) => p.href !== pathname);
+  const pages = [...PAGES, ...SECONDARY].filter((p) => p.href !== pathname);
   const links = [...anchors, ...pages];
 
   /**
