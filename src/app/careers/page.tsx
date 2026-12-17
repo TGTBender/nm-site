@@ -1,8 +1,18 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { JobList } from "@/components/JobList";
-import { listJobs } from "@/lib/jobs";
+import { listJobs, statusLabel } from "@/lib/jobs";
 import { CAREERS_PUBLIC } from "@/lib/mail";
+
+/**
+ * The job board, built to the founder's design (2026-12-17).
+ *
+ * Green hero, a hiring-status panel beside it, "Why here" as a ruled
+ * grid rather than a list, and the roles as wide rows. See the role
+ * page's header for why the careers screens do not match the rest of the
+ * site, and why the colours here are literal hex rather than tokens.
+ */
 
 /* A LITERAL, and it has to be. Next reads this export statically
    while collecting page data, so it cannot be an imported constant —
@@ -14,6 +24,11 @@ import { CAREERS_PUBLIC } from "@/lib/mail";
    Keep this in step with JOBS_REVALIDATE_SECONDS in lib/jobs.ts, which
    is the fetch option and MAY be a variable. */
 export const revalidate = 300;
+
+const GOLD = "#c9912a";
+const GOLD_LIGHT = "#e2bd72";
+const CREME = "#f5efe6";
+const INK = "#0f1410";
 
 /**
  * Its own share card copy, because the root's openGraph would otherwise
@@ -43,6 +58,11 @@ export const metadata: Metadata = {
  * stating it. DO NOT reword these five. The order is theirs too: the
  * mission first, the work second, the standard third, and only then
  * what the candidate gets out of it.
+ *
+ * THE DESIGN'S OWN FOUR CARDS WERE NOT USED. The mock carries an earlier
+ * draft of this section — "A written path up", "An answer in 7 days" —
+ * written before these five arrived. The layout here is the design's;
+ * the words are the founder's later ones, and those win.
  *
  * One promise here is wider than the rest of the site: "every applicant"
  * hears back in seven days, where the role pages say every finalist.
@@ -90,95 +110,235 @@ const HOW_SUMMARY =
 export default async function CareersPage() {
   const jobs = await listJobs();
 
+  /* The design's hiring-status panel, DERIVED rather than written. The
+     mock lists four teams with hand-set states, which would go stale the
+     first time a role opened. Reading it off the posted roles means the
+     panel cannot contradict the board underneath it — and when nothing
+     is posted there is no panel, rather than a panel claiming a state
+     that no seat backs. */
+  const status = Array.from(new Set(jobs.map((j) => j.team)))
+    .map((team) => {
+      const inTeam = jobs.filter((j) => j.team === team);
+      const first = inTeam.find((j) => j.status === "open") ?? inTeam[0];
+      return first ? { team, label: statusLabel(first), open: first.status === "open" } : null;
+    })
+    .filter((x) => x !== null);
+
   return (
-    <>
-      <section className="sec px-6 pt-28 pb-20 sm:px-10" data-bg="black">
-        <div className="mx-auto max-w-5xl">
-          <p className="text-[11px] font-semibold tracking-[0.2em] text-[var(--gold)] uppercase">
-            Careers
-          </p>
-          <h1 className="font-display mt-5 max-w-[12ch] text-5xl leading-[1.02] sm:text-7xl">
-            Build the standard with us.
-          </h1>
-          <p className="mt-6 max-w-2xl text-lg text-[var(--creme)]/75">
-            We are taking biochar from niche to normal across Texas and
-            Louisiana. The work is physical as often as it is technical, the
-            team is small, and the people who join now help write how it runs.
-          </p>
-          <p className="mt-8 max-w-2xl text-sm text-[var(--creme)]/55">
-            Roles open in waves as new supply contracts are signed, so every
-            seat we post is a seat we can fund.
-          </p>
-        </div>
-      </section>
-
-      <section className="sec px-6 py-20 sm:px-10" data-bg="black">
-        <div className="mx-auto max-w-5xl">
-          <p className="text-[11px] font-semibold tracking-[0.2em] text-[var(--creme)]/45 uppercase">
-            01 / Why here
-          </p>
-          <dl className="mt-8 grid gap-8 sm:grid-cols-2">
-            {WHY.map((w) => (
-              <div key={w.t}>
-                <dt className="font-display text-xl text-[var(--creme)]">{w.t}</dt>
-                <dd className="mt-2 text-[var(--creme)]/70">{w.d}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
-
-      <section id="roles" className="sec px-6 py-20 sm:px-10" data-bg="black">
-        <div className="mx-auto max-w-5xl">
-          <p className="text-[11px] font-semibold tracking-[0.2em] text-[var(--creme)]/45 uppercase">
-            02 / Open roles
-          </p>
-          {jobs.length === 0 ? (
-            /* Said plainly rather than dressed up. A board with nothing on
-               it is a real state — between funded waves — and pretending
-               otherwise would be the one thing the status rule forbids. */
-            <p className="font-display mt-6 max-w-xl text-2xl text-[var(--creme)]/75">
-              No roles are posted right now. New seats open as supply
-              contracts are signed.
+    <div style={{ background: INK, color: CREME }}>
+      <section
+        style={{
+          background:
+            "radial-gradient(120% 140% at 85% 0%, #0d4a37 0%, #06382b 38%, #0f1410 100%)",
+        }}
+      >
+        <div className="mx-auto flex max-w-[1240px] flex-wrap items-end gap-10 px-6 pt-28 pb-14 sm:px-10 lg:gap-14 lg:pt-32 lg:pb-20">
+          <div className="min-w-0 flex-[7_1_520px]">
+            <div
+              className="text-[11px] font-semibold uppercase"
+              style={{ letterSpacing: "0.24em", color: GOLD_LIGHT }}
+            >
+              Careers
+            </div>
+            <h1 className="font-display mt-5 max-w-[12ch] text-[44px] leading-[1.02] sm:text-6xl lg:text-[76px]">
+              Build the standard with us.
+            </h1>
+            <p
+              className="mt-7 max-w-[40rem] text-[17px] leading-relaxed sm:text-[18px]"
+              style={{ color: "rgba(245,239,230,0.82)" }}
+            >
+              We are taking biochar from niche to normal across Texas and
+              Louisiana. The work is physical as often as it is technical, the
+              team is small, and the people who join now help write how it runs.
             </p>
-          ) : (
-            <div className="mt-8">
-              <JobList jobs={jobs} />
+            <div className="mt-9 flex flex-wrap gap-3.5">
+              <a
+                href="#roles"
+                className="rounded-[2px] px-6 py-4 text-[11px] font-semibold uppercase"
+                style={{
+                  letterSpacing: "0.22em",
+                  background: GOLD,
+                  color: "#0b0d0c",
+                }}
+              >
+                See open roles
+              </a>
+              <a
+                href="#hire"
+                className="rounded-[2px] px-6 py-4 text-[11px] font-semibold uppercase"
+                style={{
+                  letterSpacing: "0.22em",
+                  border: "1px solid rgba(245,239,230,0.25)",
+                }}
+              >
+                How we hire
+              </a>
+            </div>
+          </div>
+
+          {status.length > 0 && (
+            <div
+              className="flex min-w-0 flex-[5_1_320px] flex-col gap-4 p-7"
+              style={{ border: "1px solid rgba(255,255,255,0.12)" }}
+            >
+              <div
+                className="text-[11px] font-semibold uppercase"
+                style={{
+                  letterSpacing: "0.22em",
+                  color: "rgba(245,239,230,0.7)",
+                }}
+              >
+                Hiring status
+              </div>
+              {status.map((s) => (
+                <div key={s.team} className="flex justify-between gap-3 text-[15px]">
+                  <span>{s.team}</span>
+                  <span
+                    className="text-right"
+                    style={{ color: s.open ? GOLD_LIGHT : CREME }}
+                  >
+                    {s.label}
+                  </span>
+                </div>
+              ))}
+              <p
+                className="mt-1.5 pt-4 text-[13px] leading-snug"
+                style={{
+                  borderTop: "1px solid rgba(255,255,255,0.12)",
+                  color: "rgba(245,239,230,0.7)",
+                }}
+              >
+                Roles open in waves as new supply contracts are signed, so every
+                seat we post is a seat we can fund.
+              </p>
             </div>
           )}
         </div>
       </section>
 
-      <section className="sec px-6 py-20 sm:px-10" data-bg="black">
-        <div className="mx-auto max-w-5xl">
-          <p className="text-[11px] font-semibold tracking-[0.2em] text-[var(--creme)]/45 uppercase">
+      <section className="mx-auto max-w-[1240px] px-6 pt-14 pb-20 sm:px-10 lg:pt-20 lg:pb-24">
+        <div
+          className="text-[11px] font-semibold uppercase"
+          style={{ letterSpacing: "0.24em", color: GOLD }}
+        >
+          01 / Why here
+        </div>
+        <div
+          className="mt-9 grid"
+          style={{
+            gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+            borderTop: "1px solid rgba(255,255,255,0.12)",
+            borderLeft: "1px solid rgba(255,255,255,0.12)",
+          }}
+        >
+          {WHY.map((w) => (
+            <div
+              key={w.t}
+              className="p-7"
+              style={{
+                borderRight: "1px solid rgba(255,255,255,0.12)",
+                borderBottom: "1px solid rgba(255,255,255,0.12)",
+              }}
+            >
+              <h3 className="font-display text-[22px] leading-tight sm:text-2xl">
+                {w.t}
+              </h3>
+              <p
+                className="mt-3 text-[15px] leading-relaxed"
+                style={{ color: "rgba(245,239,230,0.78)" }}
+              >
+                {w.d}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section
+        id="roles"
+        className="mx-auto max-w-[1240px] px-6 pb-20 sm:px-10 lg:pb-24"
+      >
+        {jobs.length === 0 ? (
+          /* Said plainly rather than dressed up. A board with nothing on
+             it is a real state — between funded waves — and pretending
+             otherwise would be the one thing the status rule forbids. */
+          <>
+            <div
+              className="text-[11px] font-semibold uppercase"
+              style={{ letterSpacing: "0.24em", color: GOLD }}
+            >
+              02 / Open roles
+            </div>
+            <p
+              className="font-display mt-6 max-w-xl text-[28px] leading-tight"
+              style={{ color: "rgba(245,239,230,0.8)" }}
+            >
+              No roles are posted right now. New seats open as supply contracts
+              are signed.
+            </p>
+          </>
+        ) : (
+          <JobList jobs={jobs} />
+        )}
+      </section>
+
+      <section id="hire" className="mx-auto max-w-[1240px] px-6 pb-24 sm:px-10">
+        <div
+          className="rounded-[3px] p-8 text-center sm:p-12"
+          style={{
+            background: "#06382b",
+            border: "1px solid rgba(201,145,42,0.45)",
+          }}
+        >
+          <div
+            className="text-[11px] font-semibold uppercase"
+            style={{ letterSpacing: "0.24em", color: GOLD_LIGHT }}
+          >
             03 / How we hire
-          </p>
-          <h2 className="font-display mt-5 max-w-[18ch] text-4xl leading-[1.05]">
+          </div>
+          <h2 className="font-display mx-auto mt-5 max-w-[18ch] text-[30px] leading-[1.15] sm:text-[40px]">
             Four steps, the same for everyone.
           </h2>
-          <p className="mt-6 max-w-2xl text-lg text-[var(--creme)]/75">
+          <p
+            className="mx-auto mt-5 max-w-2xl text-[16px] leading-relaxed sm:text-[18px]"
+            style={{ color: "rgba(245,239,230,0.85)" }}
+          >
             {HOW_SUMMARY}
           </p>
           {/* The address, once, on the board rather than on every role.
               A candidate who wants to ask something before applying needs
               it; one who is ready to apply should meet the form on the
               role page, not a mailto. */}
-          <p className="mt-8 max-w-2xl text-[var(--creme)]/70">
+          <p
+            className="mx-auto mt-7 max-w-2xl text-[15px]"
+            style={{ color: "rgba(245,239,230,0.75)" }}
+          >
             Questions before you apply? Write to{" "}
             <a
               href={`mailto:${CAREERS_PUBLIC}`}
-              className="nm-link underline underline-offset-4"
+              className="underline underline-offset-4"
+              style={{ color: GOLD_LIGHT }}
             >
               {CAREERS_PUBLIC}
             </a>
             .
           </p>
-          <p className="mt-12 max-w-3xl text-sm text-[var(--creme)]/55">
-            Nature&rsquo;s Mastermind is an equal opportunity employer.
-          </p>
         </div>
+
+        <p
+          className="mt-12 text-[13px] leading-relaxed"
+          style={{ color: "rgba(245,239,230,0.6)" }}
+        >
+          Nature&rsquo;s Mastermind is an equal opportunity employer.{" "}
+          <Link
+            href="/privacy"
+            className="underline underline-offset-4"
+            style={{ color: "rgba(245,239,230,0.75)" }}
+          >
+            Applicant privacy notice
+          </Link>
+        </p>
       </section>
-    </>
+    </div>
   );
 }
