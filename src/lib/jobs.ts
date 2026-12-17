@@ -43,6 +43,11 @@ export const JOBS_REVALIDATE_SECONDS = 300;
 
 export type JobStatus = "open" | "opening" | "interest" | "closed";
 
+/** A knockout check or a written question, as posted for this role.
+ *  An object rather than a bare string so the shape can grow an input
+ *  type or a disqualifying answer later without rewriting stored rows. */
+export type JobQuestion = { prompt: string };
+
 export type Job = {
   id: string;
   title: string;
@@ -64,6 +69,10 @@ export type Job = {
   pay_summary: string | null;
   benefits_summary: string | null;
   ladder: string[];
+  /** What the apply form asks. Empty for a role that asks nothing
+   *  beyond name and address. */
+  knockouts: JobQuestion[];
+  questions: JobQuestion[];
   updated_at: string;
 };
 

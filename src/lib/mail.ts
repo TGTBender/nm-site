@@ -57,3 +57,25 @@ export function mailMisconfigured(route: string): Response {
     { status: 503 },
   );
 }
+
+/* ───────────────────────────── careers ──────────────────────────────
+ *
+ * TWO ADDRESSES, AND THEY ARE NOT THE SAME THING.
+ *
+ * CAREERS_PUBLIC is what a candidate reads on the page. It is on our own
+ * domain because the careers copy says "every claim we make has a
+ * source", and a gmail.com address under that sentence costs more than it
+ * saves. naturesmastermind.org's MX already points at Namecheap's
+ * forwarding (eforward*.registrar-servers.com), so this is an alias to
+ * add, not a mail system to build.
+ *
+ * CAREERS_TO is where the mail actually lands — the founder's own inbox,
+ * at their direction (2026-12-16). Kept separate so the address on the
+ * page can stay constant while the person reading it changes.
+ *
+ * NOT MAIL_TO. The site's other forms go to nm@thegreenestthumb.org,
+ * which is the sales desk. An application is not a lead and must not
+ * arrive in the same pile as one.
+ */
+export const CAREERS_PUBLIC = "careers@naturesmastermind.org";
+export const CAREERS_TO = "naturesmastermind@gmail.com";

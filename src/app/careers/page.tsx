@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { JobList } from "@/components/JobList";
 import { listJobs } from "@/lib/jobs";
+import { CAREERS_PUBLIC } from "@/lib/mail";
 
 /* A LITERAL, and it has to be. Next reads this export statically
    while collecting page data, so it cannot be an imported constant —
@@ -158,6 +159,20 @@ export default async function CareersPage() {
           </h2>
           <p className="mt-6 max-w-2xl text-lg text-[var(--creme)]/75">
             {HOW_SUMMARY}
+          </p>
+          {/* The address, once, on the board rather than on every role.
+              A candidate who wants to ask something before applying needs
+              it; one who is ready to apply should meet the form on the
+              role page, not a mailto. */}
+          <p className="mt-8 max-w-2xl text-[var(--creme)]/70">
+            Questions before you apply? Write to{" "}
+            <a
+              href={`mailto:${CAREERS_PUBLIC}`}
+              className="nm-link underline underline-offset-4"
+            >
+              {CAREERS_PUBLIC}
+            </a>
+            .
           </p>
           <p className="mt-12 max-w-3xl text-sm text-[var(--creme)]/55">
             Nature&rsquo;s Mastermind is an equal opportunity employer.

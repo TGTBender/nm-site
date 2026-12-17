@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import ApplyForm from "@/components/ApplyForm";
 import { StatusPill } from "@/components/JobList";
 import { getJob, statusLabel } from "@/lib/jobs";
+import { CAREERS_PUBLIC } from "@/lib/mail";
 
 /* A LITERAL, and it has to be. Next reads this export statically
    while collecting page data, so it cannot be an imported constant —
@@ -126,14 +128,30 @@ export default async function JobPage({ params }: Props) {
             </h2>
             <StatusPill job={job} />
           </div>
-          {/* NO BUTTON YET, AND NO FAKE ONE. The application form is the
-              next build step; a control that looks live and does nothing
-              is worse than its absence on the one page where a candidate
-              is deciding whether we are serious. */}
-          <p className="mt-4 text-[var(--creme)]/75">
-            Applications for this role open shortly. The form takes about ten
-            minutes — no cover letter, two short written answers.
-          </p>
+          {job.status === "closed" ? (
+            /* Still a sentence, still no control. A closed role keeps its
+               page so a link in somebody's inbox does not rot, but a form
+               on it would collect applications nobody is reading. */
+            <p className="mt-4 text-[var(--creme)]/75">
+              This role is closed. New seats open as supply contracts are
+              signed — the{" "}
+              <Link href="/careers" className="nm-link underline underline-offset-4">
+                careers page
+              </Link>{" "}
+              carries whatever is current.
+            </p>
+          ) : (
+            <>
+              <p className="mt-4 text-[var(--creme)]/75">
+                About ten minutes — no cover letter
+                {job.questions.length > 0
+                  ? `, ${job.questions.length === 1 ? "one short written answer" : `${job.questions.length} short written answers`}`
+                  : ""}
+                . You will hear back within seven days either way.
+              </p>
+              <ApplyForm job={job} publicAddress={CAREERS_PUBLIC} />
+            </>
+          )}
         </div>
 
         <p className="mt-10 text-sm text-[var(--creme)]/55">
