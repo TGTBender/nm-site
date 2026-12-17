@@ -356,6 +356,7 @@ export default async function JobPage({ params }: Props) {
   const pay: Array<[string, string]> = [];
   if (job.pay_summary) pay.push(["Pay", job.pay_summary]);
   if (job.benefits_summary) pay.push(["Benefits", job.benefits_summary]);
+  if (job.vehicle_summary) pay.push(["Vehicle", job.vehicle_summary]);
 
   return (
     <div style={{ background: INK, color: CREME }}>

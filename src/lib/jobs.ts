@@ -74,6 +74,9 @@ export type Job = {
    *  printing a placeholder — see the migration's note. */
   pay_summary: string | null;
   benefits_summary: string | null;
+  /* Its own field rather than a benefits line: for a field role, mileage
+     is what somebody works out before they work out anything else. */
+  vehicle_summary: string | null;
   ladder: string[];
   /** What the apply form asks. Empty for a role that asks nothing
    *  beyond name and address. */
