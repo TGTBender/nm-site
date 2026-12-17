@@ -40,11 +40,46 @@ import { isRateLimited, clientIp } from "@/lib/rate-limit";
  */
 export const dynamic = "force-dynamic";
 
+/**
+ * What the applicant gets back, in their own inbox.
+ *
+ * No marketing, no next steps they did not ask for, and no promise this
+ * page has not already made. It repeats the seven days because that is
+ * the thing they will be counting, and it names the address to chase on
+ * so the promise has somewhere to be held to.
+ */
+function applicantCopy(name: string, role: string): string {
+  const first = name.trim().split(/\s+/)[0] ?? name.trim();
+  return [
+    `${first},`,
+    "",
+    `We have your application for ${role}. A person reads every one.`,
+    "",
+    "You will hear from us within seven days — yes or no, either way.",
+    `If you do not, write to ${CAREERS_PUBLIC} and chase us on it.`,
+    "",
+    "There is nothing else to send, and nothing to pay. We will never ask",
+    "you for your date of birth, an ID number or a fee.",
+    "",
+    "Nature's Mastermind",
+  ].join("\n");
+}
+
 const schema = z.object({
   slug: z.string().trim().min(1).max(120),
   full_name: z.string().trim().min(1, "Tell us your name.").max(200),
   email: z.string().trim().email("That email address does not look right.").max(320),
   phone: z.string().trim().max(60).optional().or(z.literal("")),
+  city: z.string().trim().max(120).optional().or(z.literal("")),
+  linkedin: z.string().trim().max(300).optional().or(z.literal("")),
+  source: z.string().trim().max(120).optional().or(z.literal("")),
+  referred_by: z.string().trim().max(200).optional().or(z.literal("")),
+  /* Ticked, with a message that names what they agreed to. Required,
+     because the design puts the privacy notice behind this box and an
+     application stored without it has no record of permission. */
+  consent: z.boolean().refine((v) => v === true, {
+    message: "Please tick the box so we can keep your application on file.",
+  }),
   knockout_answers: z.array(z.string().max(40)).max(8).optional(),
   answers: z.array(z.string().max(4_000)).max(8).optional(),
   /* Honeypot, as on the other forms. */
@@ -68,8 +103,15 @@ export async function POST(request: Request) {
 
   const parsed = schema.safeParse(payload);
   if (!parsed.success) {
+    const issues = parsed.error.flatten().fieldErrors;
+    /* The first field's own sentence, not "Validation failed." Every
+       message in the schema is written to be read by the applicant, and
+       a form that says only that something is wrong makes somebody hunt
+       for which thing — on the one page where giving up costs us the
+       candidate. */
+    const first = Object.values(issues).flat().find(Boolean);
     return Response.json(
-      { error: "Validation failed.", issues: parsed.error.flatten().fieldErrors },
+      { error: first ?? "Something in that form did not go through.", issues },
       { status: 400 },
     );
   }
@@ -94,6 +136,11 @@ export async function POST(request: Request) {
     full_name: data.full_name,
     email: data.email,
     phone: data.phone || undefined,
+    city: data.city || undefined,
+    linkedin: data.linkedin || undefined,
+    source: data.source || undefined,
+    referred_by: data.referred_by || undefined,
+    consent: true,
     knockout_answers: data.knockout_answers ?? [],
     answers: data.answers ?? [],
   };
@@ -128,6 +175,22 @@ export async function POST(request: Request) {
         /* The row exists, so nothing is lost — but the inbox is how
            anybody finds out an application arrived today. */
         console.error("[apply] recorded but the notification failed", error);
+      }
+
+      /* AND A COPY TO THE APPLICANT. The build notes ask for it, and it
+         is the cheapest thing on this page that builds trust: it proves
+         the address they typed works, which is the address the seven-day
+         answer goes to. Sent second and separately — if ours fails we
+         want theirs to go anyway, and the other way round. */
+      const confirmation = await resend.emails.send({
+        from: MAIL_FROM,
+        to: input.email,
+        replyTo: CAREERS_PUBLIC,
+        subject: `We have your application — ${job.title}`,
+        text: applicantCopy(input.full_name, job.title),
+      });
+      if (confirmation.error) {
+        console.error("[apply] no confirmation to the applicant", confirmation.error);
       }
     });
     return Response.json({ ok: true, role: job.title });

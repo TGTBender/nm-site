@@ -40,9 +40,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-/** Renders a list section, or nothing at all when the list is empty. */
-function Block({ title, items }: { title: string; items: string[] }) {
-  if (items.length === 0) return null;
+/**
+ * Renders a list section, or nothing at all when the list is empty.
+ *
+ * TOLERATES A MISSING LIST, not only an empty one, and the type saying
+ * string[] is not enough. This page's data comes over HTTP from nm-api,
+ * so the two deploy separately and a cached response can predate a
+ * column — which is exactly what happened when who_thrives was added:
+ * the five-minute fetch cache still held the older shape and the whole
+ * role page went 500 over an optional section. A role page is where
+ * somebody decides whether we are serious; it should lose a heading
+ * rather than the page. */
+function Block({ title, items }: { title: string; items?: string[] }) {
+  if (!items?.length) return null;
   return (
     <section className="mt-12">
       <h2 className="font-display text-2xl text-[var(--creme)]">{title}</h2>
@@ -79,8 +89,13 @@ export default async function JobPage({ params }: Props) {
         <h1 className="font-display mt-4 text-4xl leading-[1.04] sm:text-6xl">
           {job.title}
         </h1>
+        {job.tagline && (
+          <p className="mt-4 text-xl text-[var(--creme)]/75">{job.tagline}</p>
+        )}
         <p className="mt-5 text-sm text-[var(--creme)]/55">
-          {job.location} · {job.work_type}
+          {[job.location, job.work_type, job.reports_to && `Reports to ${job.reports_to}`]
+            .filter(Boolean)
+            .join(" · ")}
         </p>
 
         <p className="mt-8 text-lg text-[var(--creme)]/80">{job.summary}</p>
@@ -88,6 +103,10 @@ export default async function JobPage({ params }: Props) {
         <Block title="What you'll do" items={job.responsibilities} />
         <Block title="A day in the field" items={job.day_in_field} />
         <Block title="The hard parts" items={job.hard_parts} />
+        {/* Before the requirements, and that order is the point: this
+            one invites, the next one decides. Somebody reading their own
+            description should meet it before the gate. */}
+        <Block title="Who thrives here" items={job.who_thrives} />
         <Block title="You must have" items={job.must_haves} />
         <Block title="What success looks like" items={job.success} />
 

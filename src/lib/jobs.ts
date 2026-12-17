@@ -58,11 +58,17 @@ export type Job = {
   status: JobStatus;
   opens_on: string | null;
   closes_on: string | null;
+  /** One line under the title. NULL omits it. */
+  tagline: string | null;
+  reports_to: string | null;
   summary: string;
   responsibilities: string[];
   day_in_field: string[];
   hard_parts: string[];
   must_haves: string[];
+  /** A description of a person, not a requirement. Kept apart from
+   *  must_haves so a self-portrait never reads as a gate. */
+  who_thrives: string[];
   success: string[];
   /** NULL until decided. The page omits the section rather than
    *  printing a placeholder — see the migration's note. */
@@ -86,14 +92,43 @@ async function get<T>(path: string): Promise<T | null> {
   return (await res.json()) as T;
 }
 
+/**
+ * Every list is a list, whatever came back.
+ *
+ * THE TYPE IS NOT A GUARANTEE HERE. A Job is built from JSON over HTTP
+ * from a service that deploys separately, and responses are cached for
+ * five minutes — so when who_thrives was added, this repo had a field
+ * the API had not sent yet and the role page went 500 on `.length` of
+ * undefined. Normalising once, where the data enters, is better than a
+ * guard at every use: it means a page that is newer than the API loses
+ * a section rather than the page.
+ */
+function normalise(job: Job): Job {
+  const list = (v: unknown) => (Array.isArray(v) ? v : []);
+  return {
+    ...job,
+    responsibilities: list(job.responsibilities),
+    day_in_field: list(job.day_in_field),
+    hard_parts: list(job.hard_parts),
+    must_haves: list(job.must_haves),
+    who_thrives: list(job.who_thrives),
+    success: list(job.success),
+    ladder: list(job.ladder),
+    knockouts: list(job.knockouts),
+    questions: list(job.questions),
+    tagline: job.tagline ?? null,
+    reports_to: job.reports_to ?? null,
+  };
+}
+
 export async function listJobs(): Promise<Job[]> {
   const data = await get<{ jobs: Job[] }>("/jobs");
-  return data?.jobs ?? [];
+  return (data?.jobs ?? []).map(normalise);
 }
 
 export async function getJob(slug: string): Promise<Job | null> {
   const data = await get<{ job: Job }>(`/jobs/${encodeURIComponent(slug)}`);
-  return data?.job ?? null;
+  return data?.job ? normalise(data.job) : null;
 }
 
 /**

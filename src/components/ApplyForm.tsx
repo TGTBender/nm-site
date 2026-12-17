@@ -3,6 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 
+import {
+  APPLICANT_CONSENT,
+  HEARD_ABOUT_US,
+  REFERRAL_SOURCE,
+} from "@/lib/applicant-consent";
 import { ctaStyle, inputStyle, labelStyle } from "@/lib/form-styles";
 import type { Job } from "@/lib/jobs";
 
@@ -39,6 +44,8 @@ export default function ApplyForm({ job, publicAddress }: Props) {
   const [knockouts, setKnockouts] = useState<string[]>(
     job.knockouts.map(() => ""),
   );
+  const [source, setSource] = useState("");
+  const [counts, setCounts] = useState<number[]>(job.questions.map(() => 0));
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -54,6 +61,11 @@ export default function ApplyForm({ job, publicAddress }: Props) {
           full_name: String(fd.get("full_name") ?? ""),
           email: String(fd.get("email") ?? ""),
           phone: String(fd.get("phone") ?? ""),
+          city: String(fd.get("city") ?? ""),
+          linkedin: String(fd.get("linkedin") ?? ""),
+          source,
+          referred_by: String(fd.get("referred_by") ?? ""),
+          consent: fd.get("consent") === "on",
           website: String(fd.get("website") ?? ""),
           knockout_answers: knockouts,
           answers: job.questions.map((_, i) => String(fd.get(`answer-${i}`) ?? "")),
@@ -134,7 +146,7 @@ export default function ApplyForm({ job, publicAddress }: Props) {
           />
         </label>
 
-        <label className="block sm:col-span-2">
+        <label className="block">
           <span style={labelStyle}>Phone (optional)</span>
           <input
             name="phone"
@@ -143,6 +155,56 @@ export default function ApplyForm({ job, publicAddress }: Props) {
             style={{ ...inputStyle, marginTop: "0.5rem" }}
           />
         </label>
+
+        {/* Asked because a territory role is sold on where somebody
+            already is. Optional, because somebody moving here next month
+            is exactly who we would want to hear from. */}
+        <label className="block">
+          <span style={labelStyle}>City and state</span>
+          <input
+            name="city"
+            autoComplete="address-level2"
+            style={{ ...inputStyle, marginTop: "0.5rem" }}
+          />
+        </label>
+
+        <label className="block sm:col-span-2">
+          <span style={labelStyle}>LinkedIn (optional)</span>
+          <input
+            name="linkedin"
+            type="url"
+            inputMode="url"
+            placeholder="linkedin.com/in/…"
+            style={{ ...inputStyle, marginTop: "0.5rem" }}
+          />
+        </label>
+
+        <label className="block sm:col-span-2">
+          <span style={labelStyle}>How did you hear about us?</span>
+          <select
+            name="source"
+            value={source}
+            onChange={(e) => setSource(e.target.value)}
+            style={{ ...inputStyle, marginTop: "0.5rem" }}
+          >
+            <option value="">Choose one</option>
+            {HEARD_ABOUT_US.map((o) => (
+              <option key={o} value={o}>
+                {o}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        {source === REFERRAL_SOURCE && (
+          <label className="block sm:col-span-2">
+            <span style={labelStyle}>Who?</span>
+            <input
+              name="referred_by"
+              style={{ ...inputStyle, marginTop: "0.5rem" }}
+            />
+          </label>
+        )}
 
         {/* Yes/no checks, as radio pairs rather than a checkbox: an
             unticked box and "no" look identical in the data, and on a
@@ -188,6 +250,12 @@ export default function ApplyForm({ job, publicAddress }: Props) {
               name={`answer-${i}`}
               required
               rows={5}
+              maxLength={1200}
+              onChange={(e) =>
+                setCounts((prev) =>
+                  prev.map((c, j) => (j === i ? e.target.value.length : c)),
+                )
+              }
               style={{
                 ...inputStyle,
                 height: "auto",
@@ -196,6 +264,11 @@ export default function ApplyForm({ job, publicAddress }: Props) {
                 lineHeight: 1.7,
               }}
             />
+            {/* A ceiling, shown, so nobody writes nine hundred words and
+                watches the end of them vanish on submit. */}
+            <span className="mt-1 block text-right text-xs text-[var(--creme)]/45">
+              {(counts[i] ?? 0).toLocaleString()} / 1,200
+            </span>
           </label>
         ))}
 
@@ -215,6 +288,25 @@ export default function ApplyForm({ job, publicAddress }: Props) {
           }}
         />
       </div>
+
+      <label
+        className="mt-7 flex items-start gap-3 text-[15px] leading-relaxed text-[var(--creme)]/85"
+        style={{ minHeight: "44px" }}
+      >
+        <input
+          type="checkbox"
+          name="consent"
+          required
+          style={{ width: "18px", height: "18px", marginTop: "4px", flexShrink: 0 }}
+        />
+        <span>
+          {APPLICANT_CONSENT.before}
+          <Link href="/privacy" className="nm-link underline underline-offset-4">
+            {APPLICANT_CONSENT.linkText}
+          </Link>
+          {APPLICANT_CONSENT.after}
+        </span>
+      </label>
 
       {state.kind === "error" && (
         <p
@@ -237,12 +329,12 @@ export default function ApplyForm({ job, publicAddress }: Props) {
         </span>
       </div>
 
+      {/* Said plainly because applicants are a target for fee scams run
+          in a real company's name. We never ask for these, so saying so
+          here makes the message that does ask obviously not us. */}
       <p className="mt-5 text-sm text-[var(--creme)]/55">
-        What you send is used to consider you for this role and is read by the
-        hiring team only.{" "}
-        <Link href="/privacy" className="nm-link underline underline-offset-4">
-          Privacy
-        </Link>
+        A person reads every application. We never ask for your date of birth,
+        an ID number or a fee.
       </p>
     </form>
   );

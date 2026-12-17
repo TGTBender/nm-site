@@ -32,6 +32,14 @@ export type ApplicationInput = {
   full_name: string;
   email: string;
   phone?: string;
+  city?: string;
+  linkedin?: string;
+  source?: string;
+  referred_by?: string;
+  /** Always true when set — the route refuses the submission otherwise.
+   *  nm-api turns it into a timestamp, because what matters later is
+   *  when they agreed, not that they did. */
+  consent?: true;
   knockout_answers: string[];
   answers: string[];
 };
@@ -57,6 +65,11 @@ export async function submitApplication(
         full_name: input.full_name,
         email: input.email,
         phone: input.phone,
+        city: input.city,
+        linkedin: input.linkedin,
+        source: input.source,
+        referred_by: input.referred_by,
+        consent: input.consent,
         knockout_answers: input.knockout_answers,
         answers: input.answers,
       }),
@@ -128,7 +141,28 @@ export function describeApplication(
 
   lines.push(`Role: ${role}`, `Name: ${input.full_name}`, `Email: ${input.email}`);
   if (input.phone) lines.push(`Phone: ${input.phone}`);
+  if (input.city) lines.push(`City: ${input.city}`);
+  if (input.linkedin) lines.push(`LinkedIn: ${input.linkedin}`);
+  if (input.source) {
+    lines.push(
+      `Heard about us: ${input.source}${input.referred_by ? ` — ${input.referred_by}` : ""}`,
+    );
+  }
   lines.push("");
+
+  /* A "no" is flagged in the email as well as in the portal, because
+     whoever reads this inbox is often the person deciding whether it
+     waits for the weekly pass or gets a reply today. It is a sorting
+     note, never a verdict — see 057. */
+  const noes = knockouts.filter(
+    (_, i) => (input.knockout_answers[i] ?? "").trim().toLowerCase() === "no",
+  ).length;
+  if (noes) {
+    lines.push(
+      `${noes === 1 ? "One check" : `${noes} checks`} answered No — worth a read before anything is decided.`,
+      "",
+    );
+  }
 
   knockouts.forEach((k, i) => {
     lines.push(`${k.prompt}`, `  ${input.knockout_answers[i] || "(no answer)"}`, "");
