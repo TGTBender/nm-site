@@ -26,47 +26,56 @@ export const metadata: Metadata = {
   },
 };
 
+/**
+ * The founder's own copy, supplied verbatim (2026-12-16) after two drafts
+ * of mine were rejected — the first for describing what we have not
+ * finished yet, the second for still arguing the case rather than
+ * stating it. DO NOT reword these five. The order is theirs too: the
+ * mission first, the work second, the standard third, and only then
+ * what the candidate gets out of it.
+ *
+ * One promise here is wider than the rest of the site: "every applicant"
+ * hears back in seven days, where the role pages say every finalist.
+ * That is deliberate and it is an operations commitment, not a copy
+ * detail — if the inbox cannot keep it, this line changes, not the
+ * practice.
+ */
 const WHY = [
   {
-    t: "Ground floor",
-    d: "Work directly with the founder while the systems are still being built.",
+    t: "Our mission",
+    d: "We’re bringing biochar from niche to normal. That means building the infrastructure to supply it at scale, across agriculture and industry, starting in Texas and growing nationwide.",
   },
   {
-    t: "A written path up",
-    d: "Promotion runs on posted criteria, from agent to team leadership and on into The Greenest Thumb.",
+    t: "Work that matters",
+    d: "Healthier soil, cleaner water, restored land. Whether you sell, deliver, test, build or design, your work puts a better material into the world and proves it works.",
   },
   {
-    t: "Warm leads, real tools",
-    d: "Prospects are contacted before you arrive, and every account lives in our own portal.",
+    t: "Built on proof",
+    d: "Every claim we make has a source. We hold ourselves to a standard, and we look for people who hold themselves to one too.",
   },
   {
-    t: "An answer in 7 days",
-    d: "Every finalist hears yes or no within a week of their last interview.",
+    t: "Room to rise",
+    d: "We’re expanding into new markets and new regions, and we promote from within. Top performers lead what comes next.",
+  },
+  {
+    t: "We move fast",
+    d: "Every applicant hears from us within seven days.",
   },
 ];
 
-const HOW = [
-  {
-    n: "01",
-    t: "Apply",
-    d: "About ten minutes: your details, a few yes or no checks and two short written answers.",
-  },
-  {
-    n: "02",
-    t: "Group session",
-    d: "An hour with a small group. Sales candidates get a short script two days ahead.",
-  },
-  {
-    n: "03",
-    t: "Real task and interview",
-    d: "A piece of the actual job, a structured interview and reference calls.",
-  },
-  {
-    n: "04",
-    t: "Decision",
-    d: "Yes or no within 7 days. Leadership roles add a final conversation with the founder.",
-  },
-];
+/**
+ * ONE LINE, ON PURPOSE. The mock set out all four stages in detail — the
+ * group session, the script sent two days ahead, the ride-along task,
+ * the reference calls. The founder's call (2026-12-14) is that the site
+ * should not hand the process over in advance: a candidate who has
+ * studied the format is not showing us the thing we are trying to see.
+ *
+ * The shape still gets told, because that is what a candidate needs to
+ * plan around — four stages, the same for everyone, an answer in a week.
+ * What each stage CONTAINS is said when they reach it.
+ */
+const HOW_SUMMARY =
+  "Apply, meet the team, show us the work, and hear back within seven days.";
 
 export default async function CareersPage() {
   const jobs = await listJobs();
@@ -138,17 +147,9 @@ export default async function CareersPage() {
           <h2 className="font-display mt-5 max-w-[18ch] text-4xl leading-[1.05]">
             Four steps, the same for everyone.
           </h2>
-          <ol className="mt-10 grid gap-8 sm:grid-cols-2">
-            {HOW.map((s) => (
-              <li key={s.n}>
-                <p className="text-[11px] font-semibold tracking-[0.2em] text-[var(--gold)]">
-                  {s.n}
-                </p>
-                <p className="font-display mt-2 text-xl text-[var(--creme)]">{s.t}</p>
-                <p className="mt-2 text-[var(--creme)]/70">{s.d}</p>
-              </li>
-            ))}
-          </ol>
+          <p className="mt-6 max-w-2xl text-lg text-[var(--creme)]/75">
+            {HOW_SUMMARY}
+          </p>
           <p className="mt-12 max-w-3xl text-sm text-[var(--creme)]/55">
             Nature&rsquo;s Mastermind is an equal opportunity employer.
           </p>
