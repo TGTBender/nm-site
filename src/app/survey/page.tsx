@@ -24,12 +24,18 @@ export const metadata: Metadata = {
 export default async function SurveyPage({
   searchParams,
 }: {
-  searchParams: Promise<{ ref?: string | string[] }>;
+  searchParams: Promise<{ ref?: string | string[]; agent?: string | string[] }>;
 }) {
-  const { ref } = await searchParams;
-  /* An array arrives when somebody puts ?ref= twice. Take the first
+  const { ref, agent } = await searchParams;
+  /* ?agent= IS A SPELLING OF ?ref=, per the employee ID spec: an agent
+     sending naturesmastermind.org/survey?agent=NM0005 must be credited
+     the same as ?ref=NM0005. ?ref wins if somebody sends both, because
+     it is the spelling on the printed cards.
+
+     An array arrives when somebody puts ?ref= twice. Take the first
      rather than rendering "a,b" into a code that will never match. */
-  const raw = Array.isArray(ref) ? ref[0] : ref;
+  const given = ref ?? agent;
+  const raw = Array.isArray(given) ? given[0] : given;
   const refCode = typeof raw === "string" ? raw.trim().slice(0, 32) : "";
 
   return <SurveyForm refCode={refCode} />;
