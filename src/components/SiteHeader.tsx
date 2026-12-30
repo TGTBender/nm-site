@@ -249,6 +249,17 @@ export function SiteHeader() {
               width: 32,
               height: 32,
               flexShrink: 0,
+              /* A RING ON THE CREAM HEADER ONLY. The emblem is gold line
+                 art, which has plenty of contrast on the dark ground but
+                 goes faint on cream. The ring gives it an edge there. It
+                 is not drawn on dark, where the artwork's own outer
+                 circle is the only circle wanted. */
+              ...(onLight
+                ? {
+                    borderRadius: "9999px",
+                    border: "1.5px solid rgba(34,59,55,0.25)",
+                  }
+                : {}),
             }}
           />
           <div className="hidden md:block">
