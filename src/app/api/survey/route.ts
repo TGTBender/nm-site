@@ -2,7 +2,7 @@ import { after } from "next/server";
 
 import { resend, MAIL_FROM, MAIL_REQUIRED, MAIL_TO } from "@/lib/mail";
 import { isRateLimited, clientIp } from "@/lib/rate-limit";
-import { describeSurvey, submitSurvey, type SurveyInput } from "@/lib/survey";
+import { describeSurvey, submitSurvey, surveyEmailHtml, type SurveyInput } from "@/lib/survey";
 import { CONTACT_FIELDS, SECTIONS, STATES, visibleSections } from "@/lib/surveyQuestions";
 
 /**
@@ -172,6 +172,7 @@ export async function POST(request: Request) {
 
   if (result.ok) {
     const { subject, body: text } = describeSurvey(input, asked, labelFor, true);
+    const html = surveyEmailHtml(input, asked, labelFor, true);
     /* After the response: nobody should watch a spinner while we send
        ourselves a copy of something already stored. */
     after(async () => {
@@ -187,6 +188,7 @@ export async function POST(request: Request) {
         replyTo: input.email,
         subject,
         text,
+        html,
       });
       if (error) {
         /* The row exists, so nothing is lost — but the inbox is how
@@ -207,6 +209,7 @@ export async function POST(request: Request) {
   /* The write failed. Mail the whole thing and WAIT, because this email is
      now the only copy of it. */
   const { subject, body: text } = describeSurvey(input, asked, labelFor, false);
+  const html = surveyEmailHtml(input, asked, labelFor, false);
 
   if (!resend) {
     if (MAIL_REQUIRED) {
@@ -232,6 +235,7 @@ export async function POST(request: Request) {
       replyTo: input.email,
       subject,
       text,
+      html,
     });
     if (error) throw error;
   } catch (err) {
