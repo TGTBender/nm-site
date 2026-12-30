@@ -240,7 +240,7 @@ export function SiteHeader() {
           }}
         >
           <Image
-            src="/logo.jpg"
+            src="/nm-emblem.png"
             alt="Nature's Mastermind"
             width={32}
             height={32}
@@ -248,11 +248,6 @@ export function SiteHeader() {
             style={{
               width: 32,
               height: 32,
-              borderRadius: "9999px",
-              objectFit: "cover",
-              border: onLight
-                ? "1.5px solid rgba(34,59,55,0.25)"
-                : "1.5px solid rgba(255,255,255,0.15)",
               flexShrink: 0,
             }}
           />

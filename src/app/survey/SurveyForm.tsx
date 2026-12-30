@@ -280,15 +280,13 @@ export default function SurveyForm({ refCode }: { refCode: string }) {
 function Header() {
   return (
     <div className={styles.brand}>
-      {/* The site's own seal, the one the header and footer already use.
-          The brief named nm-logo.png, which this repo does not have. */}
+      {/* The site's own seal, the one the header and footer already use. */}
       <Image
-        src="/logo.jpg"
+        src="/nm-emblem.png"
         alt="Nature's Mastermind"
         width={56}
         height={56}
         priority
-        className={styles.logo}
       />
       <span className={styles.wordmark}>Nature&rsquo;s Mastermind</span>
     </div>

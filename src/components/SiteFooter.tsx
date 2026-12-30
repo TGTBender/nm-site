@@ -32,16 +32,13 @@ export function SiteFooter() {
       <div className="nm-footer-content mx-auto flex max-w-[1240px] flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
         <div style={{ display: "flex", alignItems: "center", gap: "0.625rem" }}>
           <Image
-            src="/logo.jpg"
+            src="/nm-emblem.png"
             alt=""
             width={28}
             height={28}
             style={{
               width: 28,
               height: 28,
-              borderRadius: "9999px",
-              objectFit: "cover",
-              border: "1px solid rgba(255,255,255,0.12)",
             }}
           />
           <div>

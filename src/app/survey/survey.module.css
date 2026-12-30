@@ -42,11 +42,6 @@
   margin-bottom: 18px;
 }
 
-.logo {
-  border-radius: 50%;
-  object-fit: cover;
-}
-
 .wordmark {
   font-family: var(--font-display, "Cormorant Garamond", Georgia, serif);
   font-size: 1.35rem;
