@@ -38,8 +38,27 @@ export type SurveyInput = {
   consent: true;
 };
 
+/**
+ * Who a ref code credits — THREE STATES, NOT TWO.
+ *
+ * "nobody" and "we were not told" are different facts and the email says
+ * different things about them, so they cannot share a null. They also
+ * come apart in production for a boring reason: nm-site and nm-api
+ * deploy separately. A version of this file that treated a missing
+ * `agent` field as "nobody" would, in the minutes between the two
+ * deploys, print "not a live code, credits nobody" under every perfectly
+ * good code — a false statement about who earned the lead, in the one
+ * email anybody reads. Unknown is the honest default and says nothing.
+ */
+export type SurveyCredit =
+  | { kind: "agent"; name: string }
+  | { kind: "nobody" }
+  | { kind: "unknown" };
+
 export type SurveyResult =
-  | { ok: true; id: string }
+  /** `credit` is who the ref code credits, as nm-api resolved it.
+   *  nm-site cannot work this out for itself: it has no database. */
+  | { ok: true; id: string; credit: SurveyCredit }
   /** nm-api found something wrong with the details. Its sentence is worth
    *  passing through rather than inventing a second opinion. */
   | { ok: false; kind: "rejected"; message: string }
@@ -64,9 +83,33 @@ export async function submitSurvey(input: SurveyInput): Promise<SurveyResult> {
     return { ok: false, kind: "failed", message: "The answers were not recorded." };
   }
 
-  const body = (await res.json().catch(() => ({}))) as { id?: string; error?: string };
+  const body = (await res.json().catch(() => ({}))) as {
+    id?: string;
+    error?: string;
+    agent?: { name?: unknown } | null;
+  };
 
-  if (res.ok && body.id) return { ok: true, id: body.id };
+  if (res.ok && body.id) {
+    /* THE KEY'S ABSENCE IS THE SIGNAL. An nm-api that does not resolve
+       credits sends no `agent` field at all, and that is "unknown". An
+       nm-api that does send one, as null, is saying "nobody" — and only
+       then is the email allowed to say so.
+
+       A name is about to be printed as fact, so it is carried only when
+       it really is a non-empty string. A malformed one reads as unknown
+       rather than as nobody: the wrong shape is our bug, not evidence
+       about who earned the lead. */
+    const a = body.agent;
+    const name = a && typeof a.name === "string" ? a.name.trim() : "";
+    const credit: SurveyCredit = !("agent" in body)
+      ? { kind: "unknown" }
+      : name
+        ? { kind: "agent", name }
+        : a === null
+          ? { kind: "nobody" }
+          : { kind: "unknown" };
+    return { ok: true, id: body.id, credit };
+  }
 
   if (res.status === 422) {
     return { ok: false, kind: "rejected", message: body.error ?? "Please check your answers." };
@@ -94,6 +137,7 @@ export function describeSurvey(
   input: SurveyInput,
   sections: { title: string; questions: { id: string; label: string }[] }[],
   labelFor: (questionId: string, value: string) => string,
+  credit: SurveyCredit,
   recorded: boolean,
 ): { subject: string; body: string } {
   const lines: string[] = [];
@@ -114,7 +158,30 @@ export function describeSurvey(
   );
   if (input.phone) lines.push(`Phone: ${input.phone}`);
   lines.push(`Where: ${input.city}, ${input.state}`);
-  if (input.ref_code) lines.push(`Ref code: ${input.ref_code}`);
+  /* THE CODE IS NOT THE POINT, THE PERSON IS. "nm0001" means nothing to
+     somebody reading this at 7am; "Matthew Bender" is the whole reason
+     the code exists. The code stays beside it because it is what was
+     actually typed and what the row stores.
+
+     A CODE THAT CREDITS NOBODY SAYS SO. Until now an unrecognised code
+     and a good one looked identical in the inbox, which is exactly how
+     the case-sensitivity bug would have gone unnoticed: every response
+     saved, nobody paid, nothing to see.
+
+     WHEN THE WRITE FAILED WE DO NOT KNOW. nm-api resolves the code, so
+     a response it never accepted has an unresolved code, not an unowned
+     one. Saying "credits nobody" there would be a made-up fact in the
+     one email that is the only copy of the answers, so the not-recorded
+     case prints the code and claims nothing about it. */
+  if (credit.kind === "agent") {
+    lines.push(`Credited: ${credit.name} (${(input.ref_code ?? "").toUpperCase()})`);
+  } else if (input.ref_code) {
+    lines.push(
+      credit.kind === "nobody"
+        ? `Ref code: ${input.ref_code} — NOT A LIVE CODE, so this credits nobody`
+        : `Ref code: ${input.ref_code}`,
+    );
+  }
   lines.push(
     input.first_in_line
       ? "FOUNDING BUYER LIST: yes — they ticked the box."
@@ -239,6 +306,7 @@ export function surveyEmailHtml(
   input: SurveyInput,
   sections: { title: string; questions: { id: string; label: string }[] }[],
   labelFor: (questionId: string, value: string) => string,
+  credit: SurveyCredit,
   recorded: boolean,
 ): string {
   const parts: string[] = [];
@@ -292,11 +360,26 @@ export function surveyEmailHtml(
     );
   }
   summary.push(row("Where", `${esc(input.city)}, ${esc(input.state)}`));
-  if (input.ref_code) {
+  /* See the note on the same two lines in describeSurvey: the person is
+     the point, and a code that credits nobody has to look different from
+     one that does. */
+  if (credit.kind === "agent") {
+    summary.push(
+      row(
+        "Credited",
+        `${esc(credit.name)} <span style="color:${C.muted};letter-spacing:.06em">&middot; ${esc(
+          (input.ref_code ?? "").toUpperCase(),
+        )}</span>`,
+      ),
+    );
+  } else if (input.ref_code) {
     summary.push(
       row(
         "Ref code",
-        `<span style="font:600 15px/1.4 ${SANS};letter-spacing:.08em;color:${C.brown}">${esc(input.ref_code)}</span>`,
+        `<span style="font:600 15px/1.4 ${SANS};letter-spacing:.08em;color:${C.brown}">${esc(input.ref_code)}</span>` +
+          (credit.kind === "nobody"
+            ? ` <span style="color:${C.destructive};font-weight:700">&middot; not a live code, credits nobody</span>`
+            : ""),
       ),
     );
   }

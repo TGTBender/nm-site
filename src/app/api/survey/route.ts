@@ -171,8 +171,8 @@ export async function POST(request: Request) {
   }));
 
   if (result.ok) {
-    const { subject, body: text } = describeSurvey(input, asked, labelFor, true);
-    const html = surveyEmailHtml(input, asked, labelFor, true);
+    const { subject, body: text } = describeSurvey(input, asked, labelFor, result.credit, true);
+    const html = surveyEmailHtml(input, asked, labelFor, result.credit, true);
     /* After the response: nobody should watch a spinner while we send
        ourselves a copy of something already stored. */
     after(async () => {
@@ -208,8 +208,12 @@ export async function POST(request: Request) {
 
   /* The write failed. Mail the whole thing and WAIT, because this email is
      now the only copy of it. */
-  const { subject, body: text } = describeSurvey(input, asked, labelFor, false);
-  const html = surveyEmailHtml(input, asked, labelFor, false);
+  /* UNKNOWN, NOT NOBODY. nm-api never accepted this response, so it
+     never resolved the code either — whether it credits anyone is a
+     thing we were not told, and the email says nothing about it. */
+  const credit = { kind: "unknown" } as const;
+  const { subject, body: text } = describeSurvey(input, asked, labelFor, credit, false);
+  const html = surveyEmailHtml(input, asked, labelFor, credit, false);
 
   if (!resend) {
     if (MAIL_REQUIRED) {
