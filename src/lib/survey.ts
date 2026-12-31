@@ -149,10 +149,18 @@ export function describeSurvey(
     lines.push("");
   }
 
+  /* SUBJECT IS "Survey: <business> <REF>", as asked for.
+     The ref is upper-cased because the employee ID spec stores it that
+     way and a link may be typed in any case: a column of subjects that
+     reads NM0001, nm0001, Nm0001 does not sort or scan.
+     It is left off entirely when nobody owns the response, rather than
+     trailing a dash, so a subject with no code is visibly uncredited.
+     The founding-buyer marker has left the subject with this change;
+     the gold pill in the body still carries it. */
+  const ref = input.ref_code ? ` ${input.ref_code.toUpperCase()}` : "";
+
   return {
-    subject: `${recorded ? "Survey" : "SURVEY NOT RECORDED"}: ${input.business_name}${
-      input.first_in_line ? " (founding buyer)" : ""
-    }`,
+    subject: `${recorded ? "Survey" : "SURVEY NOT RECORDED"}: ${input.business_name}${ref}`,
     body: lines.join("\n").trim(),
   };
 }
@@ -173,11 +181,38 @@ export function describeSurvey(
  * screen reader, a plain-text client and the spam filters read.
  */
 
-const MAIL_INK = "#0f1410";
-const MAIL_MUTED = "#6b6f69";
-const MAIL_GOLD = "#9a6f16";
-const MAIL_FOREST = "#2d4a2d";
-const MAIL_RULE = "#e3ddd1";
+/* THE BRAND KIT, NOT AN APPROXIMATION OF IT. Every colour below is a
+   token from the live site's globals.css. The first pass invented three
+   that are not in the kit — a darkened gold (#9a6f16) for text, a cool
+   grey (#6b6f69) for labels and a rule colour (#e3ddd1) — because gold
+   on a light ground is too pale to read. The kit already answers that:
+   on cream it sets type in BROWN and keeps gold for fills. So gold is
+   now only ever a fill here, and type on the light ground is brown. */
+const C = {
+  ink: "#0f1410", // the hero and nav band
+  black: "#1a1a18", // headline and body text
+  brown: "#3b2510",
+  brownLight: "#6b4c2a", // links
+  muted: "#7a6a5a", // --muted-text
+  gold: "#c9912a",
+  goldMuted: "#e2bd72",
+  creme: "#f5efe6", // outer ground
+  offWhite: "#faf8f4", // the card
+  cremeDark: "#ddd0bc", // --creme-dark is the kit's border token
+  destructive: "#c97c3a",
+} as const;
+
+/* PLAYFAIR AND INTER ARE NAMED FIRST AND WILL ALMOST NEVER LOAD. Mail
+   clients ignore webfont links, so these stacks resolve to Georgia and
+   Helvetica nearly everywhere — which is why the fallbacks are the faces
+   the kit's own degrade to most gracefully. Where a client does have
+   them installed, the email matches the site exactly.
+
+   NO MONOSPACE ANYWHERE, because the kit has no monospace face. The
+   first pass set the ref code in Consolas, and it was the one thing in
+   the email that looked like it came from a different system. */
+const DISPLAY = "'Playfair Display',Georgia,'Times New Roman',serif";
+const SANS = "Inter,Helvetica,Arial,sans-serif";
 
 function esc(s: string): string {
   return s
@@ -195,8 +230,8 @@ function emailLabel(label: string): string {
 
 function row(label: string, value: string): string {
   return `<tr>
-    <td style="padding:7px 16px 7px 0;font:600 11px/1.4 Helvetica,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:${MAIL_MUTED};white-space:nowrap;vertical-align:top">${esc(label)}</td>
-    <td style="padding:7px 0;font:400 15px/1.5 Helvetica,Arial,sans-serif;color:${MAIL_INK}">${value}</td>
+    <td style="padding:7px 18px 7px 0;font:700 10.5px/1.4 ${SANS};letter-spacing:.1em;text-transform:uppercase;color:${C.muted};white-space:nowrap;vertical-align:top">${esc(label)}</td>
+    <td style="padding:7px 0;font:400 15px/1.5 ${SANS};color:${C.black}">${value}</td>
   </tr>`;
 }
 
@@ -209,57 +244,74 @@ export function surveyEmailHtml(
   const parts: string[] = [];
 
   if (!recorded) {
+    /* THE KIT'S OWN DESTRUCTIVE TOKEN, with ink type on it. Red would
+       be louder, but it is not a brand colour, and #1a1a18 on #c97c3a
+       clears 7:1 where white on it would not reach 3:1. An orange band
+       at the top of an otherwise cream email does not get missed. */
     parts.push(
-      `<tr><td style="background:#8c1d18;padding:14px 28px;font:700 14px/1.5 Helvetica,Arial,sans-serif;color:#fff">
-        NOT RECORDED — this survey never reached the database. It exists only in this email, so it has to be keyed in by hand.
+      `<tr><td style="background:${C.destructive};padding:15px 30px;font:700 14px/1.5 ${SANS};color:${C.black}">
+        NOT RECORDED &mdash; this survey never reached the database. It exists only in this email, so it has to be keyed in by hand.
       </td></tr>`,
     );
   }
 
-  /* Masthead. */
-  parts.push(`<tr><td style="background:${MAIL_FOREST};padding:26px 28px 22px">
-    <div style="font:400 22px/1.2 Georgia,'Times New Roman',serif;color:#e2bd72">Nature&rsquo;s Mastermind</div>
-    <div style="margin-top:5px;font:600 11px/1.4 Helvetica,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:rgba(245,239,230,.72)">Founding buyer survey</div>
+  /* Masthead, on the deep ground the site's own nav and hero use.
+     NO EMBLEM. nm-emblem.png is a gold mark at about 29% alpha, drawn to
+     sit on cream; on #0f1410 it resolves to roughly #3a2d14 and simply
+     is not there. Most clients block images until the reader allows
+     them anyway, so a mark that only half-appears when they do is worth
+     less than the wordmark, which is type and always renders. */
+  parts.push(`<tr><td style="background:${C.ink};padding:26px 30px 22px">
+    <div style="font:400 22px/1.2 ${DISPLAY};color:${C.goldMuted}">Nature&rsquo;s Mastermind</div>
+    <div style="margin-top:5px;font:700 10px/1.4 ${SANS};letter-spacing:.18em;text-transform:uppercase;color:rgba(245,239,230,.66)">Founding buyer survey</div>
   </td></tr>`);
 
   /* Who it is. The business name is the one thing worth reading at a glance. */
   const summary: string[] = [];
-  summary.push(row("Business", `<strong style="font-size:17px">${esc(input.business_name)}</strong>`));
+  summary.push(
+    row(
+      "Business",
+      `<strong style="font:600 19px/1.3 ${DISPLAY};color:${C.black}">${esc(input.business_name)}</strong>`,
+    ),
+  );
   summary.push(
     row(
       "Contact",
       esc(input.contact_name) +
         (input.contact_role && input.contact_role !== input.contact_name
-          ? ` <span style="color:${MAIL_MUTED}">&middot; ${esc(input.contact_role)}</span>`
+          ? ` <span style="color:${C.muted}">&middot; ${esc(input.contact_role)}</span>`
           : ""),
     ),
   );
   summary.push(
-    row("Email", `<a href="mailto:${esc(input.email)}" style="color:${MAIL_GOLD}">${esc(input.email)}</a>`),
+    row("Email", `<a href="mailto:${esc(input.email)}" style="color:${C.brownLight}">${esc(input.email)}</a>`),
   );
   if (input.phone) {
-    summary.push(row("Phone", `<a href="tel:${esc(input.phone)}" style="color:${MAIL_GOLD}">${esc(input.phone)}</a>`));
+    summary.push(
+      row("Phone", `<a href="tel:${esc(input.phone)}" style="color:${C.brownLight}">${esc(input.phone)}</a>`),
+    );
   }
   summary.push(row("Where", `${esc(input.city)}, ${esc(input.state)}`));
   if (input.ref_code) {
     summary.push(
       row(
         "Ref code",
-        `<code style="font:600 14px/1.4 Consolas,Menlo,monospace;color:${MAIL_INK}">${esc(input.ref_code)}</code>`,
+        `<span style="font:600 15px/1.4 ${SANS};letter-spacing:.08em;color:${C.brown}">${esc(input.ref_code)}</span>`,
       ),
     );
   }
 
-  parts.push(`<tr><td style="padding:24px 28px 4px">
+  parts.push(`<tr><td style="padding:26px 30px 4px">
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">${summary.join("")}</table>
   </td></tr>`);
 
   if (input.first_in_line) {
-    /* A pill, because this is the line that decides whether anybody
-       rings them this week. */
-    parts.push(`<tr><td style="padding:14px 28px 4px">
+    /* Solid gold with ink type, which is the site's own call-to-action
+       treatment. This is the line that decides whether anybody rings
+       them this week, so it gets the loudest thing the kit has. */
+    parts.push(`<tr><td style="padding:16px 30px 4px">
       <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td
-        style="background:#fbf3e0;border:1px solid #e2bd72;border-radius:999px;padding:8px 16px;font:700 12px/1 Helvetica,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:${MAIL_GOLD}">
+        style="background:${C.gold};border-radius:999px;padding:9px 18px;font:700 11.5px/1 ${SANS};letter-spacing:.1em;text-transform:uppercase;color:${C.black}">
         Founding buyer &mdash; they ticked the box
       </td></tr></table>
     </td></tr>`);
@@ -286,20 +338,27 @@ export function surveyEmailHtml(
       }
       if (typeof other === "string" && other) shown = `${shown} — ${other}`;
 
-      return `<tr><td style="padding:0 0 14px">
-        <div style="font:400 12.5px/1.45 Helvetica,Arial,sans-serif;color:${MAIL_MUTED}">${esc(emailLabel(q.label))}</div>
-        <div style="margin-top:3px;font:400 15px/1.55 Helvetica,Arial,sans-serif;color:${MAIL_INK}">${esc(shown)}</div>
+      return `<tr><td style="padding:0 0 15px">
+        <div style="font:400 12.5px/1.45 ${SANS};color:${C.muted}">${esc(emailLabel(q.label))}</div>
+        <div style="margin-top:3px;font:400 15px/1.55 ${SANS};color:${C.black}">${esc(shown)}</div>
       </td></tr>`;
     });
 
-    parts.push(`<tr><td style="padding:22px 28px 0">
-      <div style="border-top:1px solid ${MAIL_RULE};padding-top:16px;margin-bottom:14px;font:700 11px/1 Helvetica,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:${MAIL_GOLD}">${esc(section.title)}</div>
+    /* A short gold bar over a brown heading. Gold earns its place as a
+       fill, which is where the kit puts it, instead of as pale gold type. */
+    parts.push(`<tr><td style="padding:24px 30px 0">
+      <div style="border-top:1px solid ${C.cremeDark};padding-top:18px">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+          <td style="background:${C.gold};width:26px;height:2px;line-height:2px;font-size:0">&nbsp;</td>
+        </tr></table>
+        <div style="margin:10px 0 14px;font:700 11px/1 ${SANS};letter-spacing:.15em;text-transform:uppercase;color:${C.brown}">${esc(section.title)}</div>
+      </div>
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">${qa.join("")}</table>
     </td></tr>`);
   }
 
-  parts.push(`<tr><td style="padding:18px 28px 26px;border-top:1px solid ${MAIL_RULE}">
-    <div style="font:400 12px/1.6 Helvetica,Arial,sans-serif;color:${MAIL_MUTED}">
+  parts.push(`<tr><td style="padding:20px 30px 28px;border-top:1px solid ${C.cremeDark}">
+    <div style="font:400 12px/1.6 ${SANS};color:${C.muted}">
       Sent by naturesmastermind.org. Reply to this email to answer ${esc(input.contact_name)} directly.
     </div>
   </td></tr>`);
@@ -307,11 +366,11 @@ export function surveyEmailHtml(
   return `<!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>${esc(input.business_name)}</title></head>
-<body style="margin:0;padding:0;background:#f0ece4">
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#f0ece4">
-  <tr><td align="center" style="padding:24px 12px">
+<body style="margin:0;padding:0;background:${C.creme}">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:${C.creme}">
+  <tr><td align="center" style="padding:26px 12px">
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="640"
-           style="max-width:640px;width:100%;background:#ffffff;border:1px solid ${MAIL_RULE};border-radius:12px;overflow:hidden">
+           style="max-width:640px;width:100%;background:${C.offWhite};border:1px solid ${C.cremeDark};border-radius:14px;overflow:hidden">
       ${parts.join("")}
     </table>
   </td></tr>
